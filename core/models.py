@@ -24,8 +24,18 @@ class Post(models.Model):
         return self.title
 
     def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.title)
+        existing_slug = None
+        if self.pk:
+            existing_slug = type(self).objects.filter(pk=self.pk).values_list('slug', flat=True).first()
+        if existing_slug:
+            self.slug = existing_slug
+        else:
+            base_slug = self.slug or slugify(self.title) or 'post'
+            self.slug = base_slug
+            suffix = 2
+            while type(self).objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
+                self.slug = '{}-{}'.format(base_slug, suffix)
+                suffix += 1
         super().save(*args, **kwargs)
 
 
