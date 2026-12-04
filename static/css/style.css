@@ -1394,6 +1394,46 @@ section h2 {
     margin-top: 36px;
 }
 
+.linkedin-feed {
+    max-width: 1224px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.linkedin-feed h2 {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.linkedin-feed-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    min-width: 0;
+}
+
+.linkedin-feed-card,
+.linkedin-feed-embed {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.linkedin-feed-embed iframe {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    border: 0;
+}
+
+@media (min-width: 900px) {
+    .linkedin-feed-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 .build-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

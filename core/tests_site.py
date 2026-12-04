@@ -112,6 +112,16 @@ class HeaderAndSocialSiteTests(SimpleTestCase):
         contact = self.client.get('/contact/')
 
         for network, url in SOCIAL_LINKS.items():
+            if network == 'LinkedIn':
+                linkedin_link = (
+                    'href="https://www.linkedin.com/company/mindsetcoders/" '
+                    'target="_blank" rel="noopener noreferrer" '
+                    'aria-label="Mindset Coders on LinkedIn" '
+                    'data-umami-event="follow-linkedin"'
+                )
+                self.assertContains(home, linkedin_link, count=1)
+                self.assertContains(contact, linkedin_link, count=2)
+                continue
             link = (
                 f'href="{url}" target="_blank" rel="noopener noreferrer" '
                 f'aria-label="{network}" data-umami-event="social-click"'

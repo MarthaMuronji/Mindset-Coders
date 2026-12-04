@@ -61,6 +61,8 @@ TOPIC_STARTERS = {
 # Shown only after a story has been stored, or after the spam trap has
 # silently swallowed the submission
 STORY_SUCCESS_MESSAGE = 'Thank you for sharing your story. We will read it and may contact you before anything is published.'
+LINKEDIN_URL = 'https://www.linkedin.com/company/mindsetcoders/'
+LINKEDIN_POSTS = []
 DECLINE_EMAIL_SUBJECT = 'Your application for {role} at Mindset Coders'
 DECLINE_EMAIL_BODY = """Dear {name},
 
