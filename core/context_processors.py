@@ -1,11 +1,8 @@
 from django.conf import settings
-<<<<<<< HEAD
 
 from . import views
-=======
 from .models import Post
 from .views import get_current_stage
->>>>>>> main
 
 # Pages that must never carry the STEAM Experience promotion: the
 # experience page itself, both ways of contacting the team, the privacy
