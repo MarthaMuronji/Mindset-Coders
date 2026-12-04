@@ -1,4 +1,6 @@
 from django.conf import settings
+
+from . import views
 from .models import Post
 from .views import get_current_stage
 
@@ -22,7 +24,7 @@ def steam_promo(request):
     and the pop up, so this only adds the shared chip variables. The
     start date is the one fact the countdown wording is built from.
     """
-    stage_info = get_current_stage()
+    stage_info = views.get_current_stage()
     show = settings.STEAM_EXPERIENCE_PUBLIC and not stage_info['is_ended']
     if show:
         match = getattr(request, 'resolver_match', None)
@@ -37,6 +39,13 @@ def steam_promo(request):
         'steam_start_date': '2026-11-23',
         'steam_stage': stage_info,
         'current_stage_line': stage_info['line'],
+        'linkedin_url': views.LINKEDIN_URL,
+        'linkedin_posts': [
+            link for link in views.LINKEDIN_POSTS
+            if isinstance(link, str)
+            and link.startswith('https://www.linkedin.com/embed/feed/update/urn:li:')
+            and not any(character.isspace() for character in link)
+        ][:3],
     }
 
 
