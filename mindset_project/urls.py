@@ -22,10 +22,11 @@ from django.urls import path, include
 from django.views.generic import RedirectView
 
 from core import views as core_views
-from core.sitemaps import StaticViewSitemap
+from core.sitemaps import PostSitemap, StaticViewSitemap
 
 sitemaps = {
     'static': StaticViewSitemap,
+    'posts': PostSitemap,
 }
 
 urlpatterns = [

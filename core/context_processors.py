@@ -1,5 +1,5 @@
 from django.conf import settings
-
+from .models import Post
 from .views import get_current_stage
 
 # Pages that must never carry the STEAM Experience promotion: the
@@ -38,3 +38,12 @@ def steam_promo(request):
         'steam_stage': stage_info,
         'current_stage_line': stage_info['line'],
     }
+
+
+def blog_available(request):
+    """Show the footer Blog link only when published posts can be queried."""
+    try:
+        has_published_posts = Post.objects.filter(published=True).exists()
+    except Exception:
+        has_published_posts = False
+    return {'blog_available': has_published_posts}
