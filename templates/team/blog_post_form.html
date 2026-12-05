@@ -1,0 +1,39 @@
+{% extends "team/base.html" %}
+
+{% block content %}
+  <div class="team-heading">
+    <a class="team-back-link" href="{% url 'team_blog_posts' %}">Blog posts</a>
+    <h1>{{ page_title }}</h1>
+  </div>
+  {% if save_error %}<div class="team-errors" role="alert">{{ save_error }}</div>{% endif %}
+  <form method="post" class="team-panel team-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="team-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      <div class="team-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p>{{ field.help_text }}</p>{% endif %}
+        {% if field.errors %}<div class="team-errors" role="alert">{{ field.errors }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    {% if post.pk %}
+      <section class="team-panel">
+        <h2>Post address</h2>
+        <p>Slug: <code>{{ post.slug }}</code></p>
+        {% if public_url %}<p>Public address: <a href="{{ public_url }}">{{ request.scheme }}://{{ request.get_host }}{{ public_url }}</a></p>{% endif %}
+      </section>
+    {% endif %}
+    <p>{{ publish_reminder }}</p>
+    <div class="team-filter-actions">
+      {% if is_published %}
+        <button class="btn btn-primary" type="submit" name="action" value="save_published">Save and keep published</button>
+        <button class="btn btn-outline" type="submit" name="action" value="unpublish">Unpublish</button>
+      {% else %}
+        <button class="btn btn-outline" type="submit" name="action" value="save_draft">Save draft</button>
+        <button class="btn btn-primary" type="submit" name="action" value="publish">Publish</button>
+      {% endif %}
+      {% if post.pk %}<a class="btn btn-danger" href="{% url 'team_blog_delete' post.pk %}">Delete post</a>{% endif %}
+    </div>
+  </form>
+{% endblock %}

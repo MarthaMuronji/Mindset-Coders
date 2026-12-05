@@ -40,6 +40,13 @@
         <span>Open applications</span>
       </a>
     {% endif %}
+    {% if is_owner %}
+      <a class="team-area-card" href="{% url 'team_blog_posts' %}">
+        <h2>Blog posts</h2>
+        <p>Write and manage blog posts.</p>
+        <span>Open blog posts</span>
+      </a>
+    {% endif %}
     {% if can_view_audit %}
       <a class="team-area-card" href="{% url 'team_audit' %}">
         <h2>Activity log</h2>

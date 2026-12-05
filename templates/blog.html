@@ -21,7 +21,7 @@
             <div class="photo-placeholder"><span>Photo coming soon</span></div>
         {% endif %}
         <div class="program-detail-text">
-            <span class="mv-label">{{ post.created_at|date:"F j, Y" }} &middot; {{ post.author }}</span>
+            <span class="mv-label">{{ post.published_at|default:post.created_at|date:"F j, Y" }} &middot; {{ post.author }}</span>
             <h2><a href="{% url 'blog_detail' post.slug %}">{{ post.title }}</a></h2>
             <p>{{ post.excerpt }}</p>
         </div>
