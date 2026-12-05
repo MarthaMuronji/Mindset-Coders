@@ -8,11 +8,14 @@
 {% block og_type %}article{% endblock %}
 {% block twitter_title %}{{ post.title }} | Mindset Coders Uganda{% endblock %}
 {% block twitter_description %}{{ post.excerpt }}{% endblock %}
+{% block extra_meta %}{% if preview %}<meta name="robots" content="noindex, nofollow">{% endif %}{% endblock %}
 
 {% block content %}
 
+{% if preview %}<div class="badge">Preview, not published</div>{% endif %}
+
 <section class="about-hero reveal">
-    <span class="badge">{{ post.created_at|date:"F j, Y" }}</span>
+    <span class="badge">{{ post.published_at|default:post.created_at|date:"F j, Y" }}</span>
     <h1>{{ post.title }}</h1>
     <p>By {{ post.author }}</p>
 </section>

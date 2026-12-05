@@ -14,6 +14,7 @@ class Post(models.Model):
     cover_image = models.ImageField(upload_to='blog/', blank=True, null=True)
     author = models.CharField(max_length=100, default="Mindset Coders Team")
     published = models.BooleanField(default=False)
+    published_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -280,6 +281,11 @@ class AuditEvent(models.Model):
         ('application_deleted', 'Deleted application'),
         ('password_reset_requested', 'Requested team password reset'),
         ('password_reset_completed', 'Changed password through reset'),
+        ('post_created', 'Created blog post'),
+        ('post_updated', 'Updated blog post'),
+        ('post_published', 'Published blog post'),
+        ('post_unpublished', 'Unpublished blog post'),
+        ('post_deleted', 'Deleted blog post'),
     ]
 
     created_at = models.DateTimeField(auto_now_add=True)

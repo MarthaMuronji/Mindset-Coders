@@ -1,0 +1,18 @@
+{% extends "team/base.html" %}
+
+{% block content %}
+  <div class="team-heading">
+    <a class="team-back-link" href="{% url 'team_blog_edit' post.pk %}">Back to post</a>
+    <h1>Delete blog post</h1>
+  </div>
+  <section class="team-panel">
+    {% if save_error %}<div class="team-errors" role="alert">{{ save_error }}</div>{% endif %}
+    <p>Are you sure you want to delete this post?</p>
+    <form method="post" class="team-action-links">
+      {% csrf_token %}
+      <input type="hidden" name="confirmed" value="true">
+      <button class="btn btn-danger" type="submit">Confirm delete</button>
+      <a class="btn btn-outline" href="{% url 'team_blog_edit' post.pk %}">Go back</a>
+    </form>
+  </section>
+{% endblock %}

@@ -1,7 +1,7 @@
 from django import forms
 from django.core.validators import URLValidator
 
-from .models import JobApplication, Story
+from .models import JobApplication, Post, Story
 from .phone_numbers import PHONE_ERROR, normalize_phone_number
 
 
@@ -49,6 +49,35 @@ class ContactForm(forms.Form):
             return normalize_phone_number(self.cleaned_data['phone'])
         except ValueError as error:
             raise forms.ValidationError(PHONE_ERROR) from error
+
+
+class BlogPostForm(forms.ModelForm):
+    title = forms.CharField(max_length=200, required=False)
+    excerpt = forms.CharField(max_length=300, required=False)
+    author = forms.CharField(max_length=100, required=False)
+    content = forms.CharField(
+        max_length=20000,
+        required=False,
+        widget=forms.Textarea(attrs={'rows': 16}),
+    )
+
+    class Meta:
+        model = Post
+        fields = ('title', 'excerpt', 'author', 'content')
+
+    def clean_author(self):
+        return self.cleaned_data.get('author') or 'Mindset Coders Team'
+
+
+class BlogPostFilterForm(forms.Form):
+    status = forms.ChoiceField(
+        required=False,
+        choices=(
+            ('all', 'All'),
+            ('draft', 'Drafts'),
+            ('published', 'Published'),
+        ),
+    )
 
 
 class JobApplicationForm(forms.ModelForm):

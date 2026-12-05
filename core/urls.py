@@ -71,6 +71,11 @@ urlpatterns = [
     ),
     path('team/logout/', team.team_logout, name='team_logout'),
     path('team/', team.team_home, name='team_home'),
+    path('team/blog/', views.team_blog_posts, name='team_blog_posts'),
+    path('team/blog/new/', views.team_blog_create, name='team_blog_create'),
+    path('team/blog/<int:pk>/edit/', views.team_blog_edit, name='team_blog_edit'),
+    path('team/blog/<int:pk>/preview/', views.team_blog_preview, name='team_blog_preview'),
+    path('team/blog/<int:pk>/delete/', views.team_blog_delete, name='team_blog_delete'),
     path('team/registrations/', team.registration_list, name='team_registrations'),
     path(
         'team/registrations/<int:pk>/',

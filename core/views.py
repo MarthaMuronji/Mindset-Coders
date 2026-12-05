@@ -15,6 +15,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.paginator import Paginator
 from django.db import Error, transaction
 from django.db.models import Count
+from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -25,6 +26,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from .audit import record_audit_event
 from .forms import (
+    BlogPostFilterForm,
+    BlogPostForm,
     ContactForm,
     JobApplicationFilterForm,
     JobApplicationForm,
@@ -39,7 +42,7 @@ from .spam import (
     create_form_timestamp,
     is_form_timestamp_valid,
 )
-from .team import _require_permission, private_team_page
+from .team import _deny_or_login, _require_permission, private_team_page
 
 logger = logging.getLogger(__name__)
 
@@ -1091,12 +1094,193 @@ def review_action(request, pk):
     return redirect(list_url)
 
 def blog(request):
-    posts = Post.objects.filter(published=True)
+    posts = Post.objects.filter(published=True).order_by(
+        Coalesce('published_at', 'created_at').desc(),
+    )
     return render(request, 'blog.html', {'posts': posts})
 
 def blog_detail(request, slug):
     post = get_object_or_404(Post, slug=slug, published=True)
     return render(request, 'blog_detail.html', {'post': post})
+
+
+BLOG_PUBLISH_REMINDER = (
+    'Before you publish: no photos of children without parent consent, no school names '
+    'or partnership details unless confirmed, and no dates or fees that are not final.'
+)
+BLOG_SAVE_ERROR = 'Sorry, your post could not be saved. Please try again in a moment.'
+BLOG_DELETE_ERROR = 'Sorry, this post could not be deleted. Please try again in a moment.'
+
+
+def _blog_owner_denial(request):
+    if (
+        request.user.is_authenticated
+        and request.user.is_active
+        and request.user.groups.filter(name='Owner').exists()
+    ):
+        return None
+    return _deny_or_login(request)
+
+
+def _blog_editor_response(request, post, form):
+    public_url = None
+    if post.pk and post.published:
+        public_url = reverse('blog_detail', kwargs={'slug': post.slug})
+    return render(request, 'team/blog_post_form.html', {
+        'page_title': 'Edit blog post' if post.pk else 'New blog post',
+        'post': post,
+        'form': form,
+        'is_published': post.published,
+        'public_url': public_url,
+        'publish_reminder': BLOG_PUBLISH_REMINDER,
+    })
+
+
+def _record_post_event(action, post):
+    record_audit_event(
+        action,
+        username='',
+        object_type='Post',
+        object_id=post.pk,
+        detail={
+            'post_created': 'Post created',
+            'post_updated': 'Post updated',
+            'post_published': 'Post published',
+            'post_unpublished': 'Post unpublished',
+            'post_deleted': 'Post deleted',
+        }[action],
+    )
+
+
+@private_team_page
+def team_blog_posts(request):
+    denied = _blog_owner_denial(request)
+    if denied:
+        return denied
+    filter_form = BlogPostFilterForm(request.GET or None, initial={'status': 'all'})
+    status = 'all'
+    if filter_form.is_valid():
+        status = filter_form.cleaned_data.get('status') or 'all'
+    posts = Post.objects.all().order_by('-updated_at', '-pk')
+    if status == 'draft':
+        posts = posts.filter(published=False)
+    elif status == 'published':
+        posts = posts.filter(published=True)
+    return render(request, 'team/blog_posts.html', {
+        'page_title': 'Blog posts',
+        'posts': posts,
+        'filter_form': filter_form,
+        'selected_status': status,
+    })
+
+
+@private_team_page
+@require_http_methods(['GET', 'POST'])
+def team_blog_create(request):
+    denied = _blog_owner_denial(request)
+    if denied:
+        return denied
+    return _team_blog_edit(request, Post())
+
+
+@private_team_page
+@require_http_methods(['GET', 'POST'])
+def team_blog_edit(request, pk):
+    denied = _blog_owner_denial(request)
+    if denied:
+        return denied
+    post = get_object_or_404(Post, pk=pk)
+    return _team_blog_edit(request, post)
+
+
+def _team_blog_edit(request, post):
+    form = BlogPostForm(request.POST or None, instance=post)
+    if request.method == 'POST':
+        action = request.POST.get('action', '')
+        allowed_actions = (
+            {'save_published', 'unpublish'} if post.published
+            else {'save_draft', 'publish'}
+        )
+        if action not in allowed_actions:
+            form.add_error(None, 'Choose a valid post action.')
+        else:
+            try:
+                valid = form.is_valid()
+            except Error as error:
+                logger.warning('Blog post validation failed (%s)', type(error).__name__)
+                form.add_error(None, BLOG_SAVE_ERROR)
+                valid = False
+            if valid:
+                publishing = action in {'publish', 'save_published'}
+                if publishing:
+                    for field, label in (
+                        ('title', 'a title'),
+                        ('excerpt', 'an excerpt'),
+                        ('content', 'content'),
+                    ):
+                        if not form.cleaned_data.get(field, '').strip():
+                            form.add_error(field, 'Enter {} before publishing.'.format(label))
+                if not form.errors:
+                    is_new = post.pk is None
+                    was_published = post.published
+                    post = form.save(commit=False)
+                    post.published = publishing
+                    if publishing and not was_published and post.published_at is None:
+                        post.published_at = timezone.now()
+                    try:
+                        with transaction.atomic():
+                            post.save()
+                            _record_post_event('post_created' if is_new else 'post_updated', post)
+                            if publishing and not was_published:
+                                _record_post_event('post_published', post)
+                            elif not publishing and was_published:
+                                _record_post_event('post_unpublished', post)
+                    except Error as error:
+                        logger.warning('Blog post save failed (%s)', type(error).__name__)
+                        if is_new:
+                            post.pk = None
+                            post.slug = ''
+                        form.add_error(None, BLOG_SAVE_ERROR)
+                    else:
+                        messages.success(request, 'Blog post saved.')
+                        return redirect('team_blog_edit', pk=post.pk)
+    return _blog_editor_response(request, post, form)
+
+
+@private_team_page
+def team_blog_preview(request, pk):
+    denied = _blog_owner_denial(request)
+    if denied:
+        return denied
+    post = get_object_or_404(Post, pk=pk)
+    return render(request, 'blog_detail.html', {'post': post, 'preview': True})
+
+
+@private_team_page
+@require_http_methods(['GET', 'POST'])
+def team_blog_delete(request, pk):
+    denied = _blog_owner_denial(request)
+    if denied:
+        return denied
+    post = get_object_or_404(Post, pk=pk)
+    if request.method == 'POST' and request.POST.get('confirmed') == 'true':
+        try:
+            with transaction.atomic():
+                _record_post_event('post_deleted', post)
+                post.delete()
+        except Error as error:
+            logger.warning('Blog post delete failed (%s)', type(error).__name__)
+            return render(request, 'team/blog_post_delete_confirm.html', {
+                'page_title': 'Delete blog post',
+                'post': post,
+                'save_error': BLOG_DELETE_ERROR,
+            })
+        messages.success(request, 'Blog post deleted.')
+        return redirect('team_blog_posts')
+    return render(request, 'team/blog_post_delete_confirm.html', {
+        'page_title': 'Delete blog post',
+        'post': post,
+    })
 
 def robots_txt(request):
     """robots.txt rules, with the sitemap address for this host."""
