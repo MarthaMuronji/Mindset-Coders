@@ -8,11 +8,22 @@
 
 {% block content %}
 
+{% if hero_slides %}
+<section class="home-section for-schools-hero reveal">
+    <div class="for-schools-hero__text about-hero">
+        <span class="badge">For Schools</span>
+        <h1>Bring STEAM to your school</h1>
+        <p>We partner with schools across Uganda to set up STEAM clubs, deliver coding, robotics and AI programs, and train teachers to sustain it all long term.</p>
+    </div>
+    {% include 'includes/hero_slideshow.html' with slides=hero_slides page_name='for-schools' aria_label='For Schools slideshow' %}
+</section>
+{% else %}
 <section class="about-hero reveal">
     <span class="badge">For Schools</span>
     <h1>Bring STEAM to your school</h1>
     <p>We partner with schools across Uganda to set up STEAM clubs, deliver coding, robotics and AI programs, and train teachers to sustain it all long term.</p>
 </section>
+{% endif %}
 
 <section class="home-section section-decor reveal">
     <div class="dot-grid dot-grid--section dot-grid--section-tr" aria-hidden="true"></div>

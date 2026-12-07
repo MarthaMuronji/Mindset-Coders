@@ -1,0 +1,24 @@
+{% load static %}
+<div class="img-slot img-slot--hero hero-slideshow" role="region" aria-roledescription="carousel" aria-label="{{ aria_label }}" tabindex="0" data-hero-slideshow data-page="{{ page_name }}" data-autoplay="true" data-interval="6000">
+    {% for photo in slides.photos %}
+    <div class="hero-slideshow__slide{% if forloop.first %} is-active{% endif %}" data-hero-slide aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+        <img alt="{{ photo.alt }}" width="900" height="600"{% if forloop.first %} src="{% static photo.src %}" loading="eager"{% else %} data-src="{% static photo.src %}" loading="lazy"{% endif %}>
+    </div>
+    {% endfor %}
+    {% if slides.video %}
+    <div class="hero-slideshow__slide hero-slideshow__video-slide" data-hero-slide data-video-id="{{ slides.video.id }}" data-video-title="{{ slides.video.title }}" aria-hidden="true">
+        <div class="hero-slideshow__video-frame" data-video-frame>
+            <img alt="" aria-hidden="true" width="900" height="600" data-src="{% static slides.video.poster %}" loading="lazy">
+            <button class="hero-slideshow__video-play" type="button" aria-label="{{ slides.video.title }}" data-hero-video-play data-umami-event="hero-video-play" data-umami-event-from="{{ page_name }}">
+                <span aria-hidden="true"></span>
+            </button>
+        </div>
+    </div>
+    {% endif %}
+    <div class="hero-slideshow__controls" data-slideshow-controls hidden>
+        <button class="hero-slideshow__control" type="button" aria-label="Previous slide" data-slide-previous><span aria-hidden="true">‹</span></button>
+        <div class="hero-slideshow__dots" data-slide-dots></div>
+        <button class="hero-slideshow__control" type="button" aria-label="Pause slideshow" data-slide-toggle><span aria-hidden="true">Ⅱ</span></button>
+        <button class="hero-slideshow__control" type="button" aria-label="Next slide" data-slide-next><span aria-hidden="true">›</span></button>
+    </div>
+</div>

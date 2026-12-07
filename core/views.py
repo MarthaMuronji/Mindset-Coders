@@ -1,5 +1,7 @@
 import csv
 import logging
+import os
+import re
 from datetime import date, datetime
 from functools import wraps
 from typing import ClassVar
@@ -8,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.staticfiles import finders
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView
 from django.core.cache import cache
@@ -59,6 +62,28 @@ TOPIC_STARTERS = {
     'equip': "I would like to equip a young innovator through the Innovators' Circle.",
     'mentor': "I would like to mentor a young innovator through the Innovators' Circle.",
     'circle-partner': "I would like to partner with the Innovators' Circle.",
+}
+
+HERO_SLIDES = {
+    'for_schools': {
+        'photos': [
+            {
+                'src': 'images/schools.jpg',
+                'alt': 'Pupils in green and white school uniforms gathered around a small robot with a solar panel in a computer room',
+            },
+            {
+                'src': 'images/schools-how.jpg',
+                'alt': 'Two schoolgirls building a wooden robot with a solar panel',
+            },
+            {
+                'src': 'images/schools-programs.jpg',
+                'alt': 'Pupils in school uniform wiring small electronic components',
+            },
+        ],
+        'video_id': '',
+        'video_poster': '',
+        'video_title': '',
+    },
 }
 
 # Shown only after a story has been stored, or after the spam trap has
@@ -182,7 +207,53 @@ def global_opportunities(request):
     return render(request, 'global_opportunities.html')
 
 def for_schools(request):
-    return render(request, 'for_schools.html')
+    slides = _get_hero_slides('for_schools')
+    return render(request, 'for_schools.html', {'hero_slides': slides})
+
+
+def _existing_static_image(path):
+    if not isinstance(path, str) or not path.strip():
+        return False
+    found = finders.find(path)
+    return bool(found and os.path.isfile(found))
+
+
+def _get_hero_slides(page_name):
+    config = HERO_SLIDES.get(page_name, {})
+    photos = []
+    for photo in config.get('photos', []):
+        if not isinstance(photo, dict):
+            continue
+        source = photo.get('src')
+        alt = photo.get('alt')
+        if (
+            isinstance(alt, str)
+            and alt.strip()
+            and _existing_static_image(source)
+        ):
+            photos.append({'src': source, 'alt': alt})
+        if len(photos) == 5:
+            break
+    if not photos:
+        return None
+
+    video_id = config.get('video_id', '')
+    video_poster = config.get('video_poster', '')
+    video_title = config.get('video_title', '')
+    video = None
+    if (
+        isinstance(video_id, str)
+        and re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id)
+        and isinstance(video_title, str)
+        and video_title.strip()
+        and _existing_static_image(video_poster)
+    ):
+        video = {
+            'id': video_id,
+            'poster': video_poster,
+            'title': video_title,
+        }
+    return {'photos': photos, 'video': video}
 
 def partners(request):
     return render(request, 'partners.html')
