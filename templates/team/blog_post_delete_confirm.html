@@ -3,7 +3,7 @@
 {% block content %}
   <div class="team-heading">
     <a class="team-back-link" href="{% url 'team_blog_edit' post.pk %}">Back to post</a>
-    <h1>Delete blog post</h1>
+    <h1>Delete post</h1>
   </div>
   <section class="team-panel">
     {% if save_error %}<div class="team-errors" role="alert">{{ save_error }}</div>{% endif %}
