@@ -21,7 +21,7 @@ class BlogEditorTests(TestCase):
         'excerpt': 'A short summary for the post.',
         'category': 'education',
         'author': '',
-        'content': '<script>alert("example")</script>',
+        'content': '<p>Safe body</p><script>alert("example")</script>',
     }
 
     def setUp(self):
@@ -82,6 +82,7 @@ class BlogEditorTests(TestCase):
         post = Post.objects.get(title=self.fields['title'])
         self.assertFalse(post.published)
         self.assertEqual(post.author, 'Mindset Coders Team')
+        self.assertEqual(post.content, '<p>Safe body</p>')
         slug = post.slug
 
         edit_url = reverse('team_blog_edit', kwargs={'pk': post.pk})
@@ -96,8 +97,9 @@ class BlogEditorTests(TestCase):
         self.assertContains(preview, 'Preview, not published')
         self.assertContains(preview, '<meta name="robots" content="noindex, nofollow">')
         self.assertEqual(preview['X-Robots-Tag'], 'noindex, nofollow')
-        self.assertContains(preview, '&lt;script&gt;alert(&quot;example&quot;)&lt;/script&gt;')
+        self.assertContains(preview, 'Safe body')
         self.assertNotContains(preview, '<script>alert')
+        self.assertNotContains(preview, 'alert(&quot;example&quot;)')
 
         publish_url = reverse('team_blog_edit', kwargs={'pk': post.pk})
         self.client.post(publish_url, {**edit_data, 'action': 'publish'})
@@ -107,8 +109,9 @@ class BlogEditorTests(TestCase):
         self.assertIsNotNone(first_published_at)
         public_url = reverse('blog_detail', kwargs={'slug': slug})
         public = self.client.get(public_url)
-        self.assertContains(public, '&lt;script&gt;alert(&quot;example&quot;)&lt;/script&gt;')
+        self.assertContains(public, 'Safe body')
         self.assertNotContains(public, '<script>alert')
+        self.assertNotContains(public, 'alert(&quot;example&quot;)')
 
         self.client.post(publish_url, {**edit_data, 'action': 'unpublish'})
         post.refresh_from_db()
@@ -229,7 +232,8 @@ class BlogEditorTests(TestCase):
         self.assertContains(response, 'Sorry, your post could not be saved. Please try again in a moment.')
         self.assertContains(response, self.fields['title'])
         self.assertContains(response, self.fields['excerpt'])
-        self.assertContains(response, '&lt;script&gt;alert(&quot;example&quot;)&lt;/script&gt;')
+        self.assertContains(response, 'Safe body')
+        self.assertNotContains(response, '<script>alert')
 
     def test_blog_navigation_is_visible_only_to_owner(self):
         owner_client = Client()

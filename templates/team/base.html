@@ -8,6 +8,7 @@
   <title>{{ page_title|default:"Team" }} | Mindset Coders</title>
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   <link rel="stylesheet" href="{% static 'css/team.css' %}">
+  {% block extra_head %}{% endblock %}
 </head>
 <body class="team-body">
   <header class="team-header">
@@ -29,5 +30,6 @@
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+  {% block extra_scripts %}{% endblock %}
 </body>
 </html>

@@ -43,6 +43,7 @@ from .spam import (
     is_form_timestamp_valid,
 )
 from .team import _deny_or_login, _require_permission, private_team_page
+from .templatetags.post_content import clean_post_content
 
 logger = logging.getLogger(__name__)
 
@@ -1142,10 +1143,12 @@ def _blog_editor_response(request, post, form):
     public_url = None
     if post.pk and post.published:
         public_url = reverse('blog_detail', kwargs={'slug': post.slug})
+    raw_content = request.POST.get('content', '') if request.method == 'POST' else post.content
     return render(request, 'team/blog_post_form.html', {
         'page_title': 'Edit post' if post.pk else 'New post',
         'post': post,
         'form': form,
+        'editor_content': clean_post_content(raw_content),
         'is_published': post.published,
         'public_url': public_url,
         'publish_reminder': BLOG_PUBLISH_REMINDER,

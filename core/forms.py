@@ -3,6 +3,7 @@ from django.core.validators import URLValidator
 
 from .models import JobApplication, Post, Story
 from .phone_numbers import PHONE_ERROR, normalize_phone_number
+from .templatetags.post_content import clean_post_content
 
 
 class ContactForm(forms.Form):
@@ -56,9 +57,12 @@ class BlogPostForm(forms.ModelForm):
     excerpt = forms.CharField(max_length=300, required=False)
     author = forms.CharField(max_length=100, required=False)
     content = forms.CharField(
-        max_length=20000,
+        max_length=60000,
         required=False,
-        widget=forms.Textarea(attrs={'rows': 16}),
+        widget=forms.HiddenInput(),
+        error_messages={
+            'max_length': 'Keep the post content to 60000 characters of HTML or fewer.',
+        },
     )
 
     class Meta:
@@ -67,6 +71,9 @@ class BlogPostForm(forms.ModelForm):
 
     def clean_author(self):
         return self.cleaned_data.get('author') or 'Mindset Coders Team'
+
+    def clean_content(self):
+        return clean_post_content(self.cleaned_data.get('content', ''))
 
 
 class BlogPostFilterForm(forms.Form):
