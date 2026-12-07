@@ -2,7 +2,7 @@
 
 {% block content %}
   <div class="team-heading">
-    <a class="team-back-link" href="{% url 'team_blog_posts' %}">Blog posts</a>
+    <a class="team-back-link" href="{% url 'team_blog_posts' %}">{{ mindset_edit_name }}</a>
     <h1>{{ page_title }}</h1>
   </div>
   {% if save_error %}<div class="team-errors" role="alert">{{ save_error }}</div>{% endif %}

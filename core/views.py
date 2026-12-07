@@ -66,6 +66,13 @@ TOPIC_STARTERS = {
 STORY_SUCCESS_MESSAGE = 'Thank you for sharing your story. We will read it and may contact you before anything is published.'
 LINKEDIN_URL = 'https://www.linkedin.com/company/mindsetcoders/'
 LINKEDIN_POSTS = []
+
+# The Mindset Edit, the blog, in one place so every page says the same thing
+THE_MINDSET_EDIT_NAME = 'The Mindset Edit'
+THE_MINDSET_EDIT_TAGLINE = "Education. Technology. And everything we're not asking enough questions about."
+THE_MINDSET_EDIT_INTRO = 'Stories, ideas and perspectives on learning, innovation and human potential, from Africa to the world.'
+THE_MINDSET_EDIT_EMPTY_STATE = 'Our first post is on the way.'
+BLOG_CATEGORIES = Post.CATEGORY_CHOICES
 DECLINE_EMAIL_SUBJECT = 'Your application for {role} at Mindset Coders'
 DECLINE_EMAIL_BODY = """Dear {name},
 
@@ -1094,10 +1101,19 @@ def review_action(request, pk):
     return redirect(list_url)
 
 def blog(request):
-    posts = Post.objects.filter(published=True).order_by(
+    category = (request.GET.get('category') or '').strip()
+    valid_categories = {slug for slug, _label in Post.CATEGORY_CHOICES}
+    selected_category = category if category in valid_categories else ''
+    posts = Post.objects.filter(published=True)
+    if selected_category:
+        posts = posts.filter(category=selected_category)
+    posts = posts.order_by(
         Coalesce('published_at', 'created_at').desc(),
     )
-    return render(request, 'blog.html', {'posts': posts})
+    return render(request, 'blog.html', {
+        'posts': posts,
+        'selected_category': selected_category,
+    })
 
 def blog_detail(request, slug):
     post = get_object_or_404(Post, slug=slug, published=True)
@@ -1127,7 +1143,7 @@ def _blog_editor_response(request, post, form):
     if post.pk and post.published:
         public_url = reverse('blog_detail', kwargs={'slug': post.slug})
     return render(request, 'team/blog_post_form.html', {
-        'page_title': 'Edit blog post' if post.pk else 'New blog post',
+        'page_title': 'Edit post' if post.pk else 'New post',
         'post': post,
         'form': form,
         'is_published': post.published,
@@ -1167,7 +1183,7 @@ def team_blog_posts(request):
     elif status == 'published':
         posts = posts.filter(published=True)
     return render(request, 'team/blog_posts.html', {
-        'page_title': 'Blog posts',
+        'page_title': THE_MINDSET_EDIT_NAME,
         'posts': posts,
         'filter_form': filter_form,
         'selected_status': status,
@@ -1207,7 +1223,7 @@ def _team_blog_edit(request, post):
             try:
                 valid = form.is_valid()
             except Error as error:
-                logger.warning('Blog post validation failed (%s)', type(error).__name__)
+                logger.warning('Post validation failed (%s)', type(error).__name__)
                 form.add_error(None, BLOG_SAVE_ERROR)
                 valid = False
             if valid:
@@ -1216,6 +1232,7 @@ def _team_blog_edit(request, post):
                     for field, label in (
                         ('title', 'a title'),
                         ('excerpt', 'an excerpt'),
+                        ('category', 'a category'),
                         ('content', 'content'),
                     ):
                         if not form.cleaned_data.get(field, '').strip():
@@ -1236,13 +1253,13 @@ def _team_blog_edit(request, post):
                             elif not publishing and was_published:
                                 _record_post_event('post_unpublished', post)
                     except Error as error:
-                        logger.warning('Blog post save failed (%s)', type(error).__name__)
+                        logger.warning('Post save failed (%s)', type(error).__name__)
                         if is_new:
                             post.pk = None
                             post.slug = ''
                         form.add_error(None, BLOG_SAVE_ERROR)
                     else:
-                        messages.success(request, 'Blog post saved.')
+                        messages.success(request, 'Post saved.')
                         return redirect('team_blog_edit', pk=post.pk)
     return _blog_editor_response(request, post, form)
 
@@ -1269,16 +1286,16 @@ def team_blog_delete(request, pk):
                 _record_post_event('post_deleted', post)
                 post.delete()
         except Error as error:
-            logger.warning('Blog post delete failed (%s)', type(error).__name__)
+            logger.warning('Post delete failed (%s)', type(error).__name__)
             return render(request, 'team/blog_post_delete_confirm.html', {
-                'page_title': 'Delete blog post',
+                'page_title': 'Delete post',
                 'post': post,
                 'save_error': BLOG_DELETE_ERROR,
             })
-        messages.success(request, 'Blog post deleted.')
+        messages.success(request, 'Post deleted.')
         return redirect('team_blog_posts')
     return render(request, 'team/blog_post_delete_confirm.html', {
-        'page_title': 'Delete blog post',
+        'page_title': 'Delete post',
         'post': post,
     })
 

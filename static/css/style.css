@@ -1676,6 +1676,23 @@ section h2 {
     border-color: var(--green);
 }
 
+.product-pill[aria-current="page"] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+}
+
+.about-hero .blog-tagline {
+    color: var(--navy);
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.blog-filters {
+    margin-bottom: 40px;
+}
+
 .ecosystem-category-icon {
     margin-bottom: 12px;
 }

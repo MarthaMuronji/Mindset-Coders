@@ -50,9 +50,20 @@ def steam_promo(request):
 
 
 def blog_available(request):
-    """Show the footer Blog link only when published posts can be queried."""
+    """Show the footer link only when published posts can be queried.
+
+    The shared blog wording and category list travel with the same check so
+    every page that mentions The Mindset Edit uses the same words.
+    """
     try:
         has_published_posts = Post.objects.filter(published=True).exists()
     except Exception:
         has_published_posts = False
-    return {'blog_available': has_published_posts}
+    return {
+        'blog_available': has_published_posts,
+        'mindset_edit_name': views.THE_MINDSET_EDIT_NAME,
+        'mindset_edit_tagline': views.THE_MINDSET_EDIT_TAGLINE,
+        'mindset_edit_intro': views.THE_MINDSET_EDIT_INTRO,
+        'mindset_edit_empty_state': views.THE_MINDSET_EDIT_EMPTY_STATE,
+        'blog_categories': views.BLOG_CATEGORIES,
+    }

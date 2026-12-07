@@ -19,6 +19,7 @@ class BlogEditorTests(TestCase):
     fields = {
         'title': 'First editor post',
         'excerpt': 'A short summary for the post.',
+        'category': 'education',
         'author': '',
         'content': '<script>alert("example")</script>',
     }
@@ -147,20 +148,21 @@ class BlogEditorTests(TestCase):
         listing = self.client.get(reverse('team_blog_posts'))
         self.assertContains(listing, 'Existing draft')
         self.assertContains(listing, 'Drafts')
-        self.assertNotContains(self.client.get('/blog/'), 'Existing draft')
+        self.assertNotContains(self.client.get('/the-mindset-edit/'), 'Existing draft')
         self.assertEqual(
             self.client.get(reverse('blog_detail', kwargs={'slug': self.post.slug})).status_code,
             404,
         )
-        self.assertNotContains(self.client.get('/sitemap.xml'), '/blog/')
+        self.assertNotContains(self.client.get('/sitemap.xml'), '/the-mindset-edit/')
         self.assertContains(self.client.get(reverse('team_blog_posts') + '?status=draft'), 'Existing draft')
         self.assertNotContains(self.client.get(reverse('team_blog_posts') + '?status=published'), 'Existing draft')
 
-    def test_publish_requires_title_excerpt_and_content(self):
+    def test_publish_requires_title_excerpt_category_and_content(self):
         self.login_owner()
         for field, message in (
             ('title', 'Enter a title before publishing.'),
             ('excerpt', 'Enter an excerpt before publishing.'),
+            ('category', 'Enter a category before publishing.'),
             ('content', 'Enter content before publishing.'),
         ):
             data = dict(self.fields)
@@ -169,6 +171,35 @@ class BlogEditorTests(TestCase):
                 response = self.client.post(reverse('team_blog_create'), {**data, 'action': 'publish'})
                 self.assertContains(response, message)
                 self.assertEqual(Post.objects.filter(title=self.fields['title']).count(), 0)
+
+    def test_draft_saves_without_a_category_and_publishing_then_requires_one(self):
+        self.login_owner()
+        draft_data = {**self.fields, 'category': ''}
+        response = self.client.post(
+            reverse('team_blog_create'),
+            {**draft_data, 'action': 'save_draft'},
+        )
+        self.assertEqual(response.status_code, 302)
+        post = Post.objects.get(title=self.fields['title'])
+        self.assertEqual(post.category, '')
+        self.assertFalse(post.published)
+
+        edit_url = reverse('team_blog_edit', kwargs={'pk': post.pk})
+        response = self.client.post(edit_url, {**draft_data, 'action': 'publish'})
+        self.assertContains(response, 'Enter a category before publishing.')
+        post.refresh_from_db()
+        self.assertFalse(post.published)
+
+        response = self.client.post(
+            edit_url,
+            {**self.fields, 'action': 'publish'},
+        )
+        self.assertEqual(response.status_code, 302)
+        post.refresh_from_db()
+        self.assertTrue(post.published)
+        self.assertEqual(post.category, 'education')
+        listing = self.client.get(reverse('team_blog_posts'))
+        self.assertContains(listing, 'Education')
 
     def test_get_requests_do_not_change_post_state(self):
         self.login_owner()
@@ -206,6 +237,7 @@ class BlogEditorTests(TestCase):
         other_client = Client()
         other_client.force_login(self.non_owner)
         self.assertContains(owner_client.get(reverse('team_home')), 'href="/team/blog/"')
+        self.assertContains(owner_client.get(reverse('team_home')), 'The Mindset Edit')
         self.assertNotContains(other_client.get(reverse('team_home')), 'href="/team/blog/"')
 
     def test_public_blog_uses_published_date_for_display_and_order(self):
@@ -223,7 +255,7 @@ class BlogEditorTests(TestCase):
             title='Created date fallback', excerpt='Fallback excerpt', content='Fallback body',
             published=True, created_at=timezone.make_aware(datetime(2026, 8, 1, 12, 0)),
         )
-        listing = self.client.get('/blog/').content.decode()
+        listing = self.client.get('/the-mindset-edit/').content.decode()
         self.assertLess(listing.index(fallback.title), listing.index(new.title))
         self.assertLess(listing.index(new.title), listing.index(old.title))
         self.assertIn('April 1, 2026', listing)

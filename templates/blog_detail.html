@@ -16,6 +16,7 @@
 
 <section class="about-hero reveal">
     <span class="badge">{{ post.published_at|default:post.created_at|date:"F j, Y" }}</span>
+    {% if post.category %}<a class="badge" href="{% url 'blog' %}?category={{ post.category }}">{{ post.get_category_display }}</a>{% endif %}
     <h1>{{ post.title }}</h1>
     <p>By {{ post.author }}</p>
 </section>
@@ -33,7 +34,7 @@
 
 <section class="cta-banner reveal">
     <h2>More stories from our community</h2>
-    <a href="{% url 'blog' %}" class="btn btn-primary">Back to all posts</a>
+    <a href="{% url 'blog' %}" class="btn btn-primary">Back to The Mindset Edit</a>
 </section>
 
 {% endblock %}

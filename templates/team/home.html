@@ -42,9 +42,9 @@
     {% endif %}
     {% if is_owner %}
       <a class="team-area-card" href="{% url 'team_blog_posts' %}">
-        <h2>Blog posts</h2>
-        <p>Write and manage blog posts.</p>
-        <span>Open blog posts</span>
+        <h2>{{ mindset_edit_name }}</h2>
+        <p>Write and manage posts.</p>
+        <span>Open {{ mindset_edit_name }}</span>
       </a>
     {% endif %}
     {% if can_view_audit %}
