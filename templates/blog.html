@@ -1,16 +1,23 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Blog | Mindset Coders Uganda{% endblock %}
-{% block meta_description %}Updates, lessons learned, and stories from learners, educators, and schools across our network.{% endblock %}
+{% block title %}The Mindset Edit | Mindset Coders Uganda{% endblock %}
+{% block meta_description %}{{ mindset_edit_intro }}{% endblock %}
 
 {% block content %}
 
 <section class="about-hero reveal">
-    <span class="badge">Our Blog</span>
-    <h1>Stories from the field</h1>
-    <p>Updates, lessons learned, and stories from learners, educators, and schools across our network.</p>
+    <h1>{{ mindset_edit_name }}</h1>
+    <p class="blog-tagline">{{ mindset_edit_tagline }}</p>
+    <p>{{ mindset_edit_intro }}</p>
 </section>
+
+<nav class="product-pills blog-filters" aria-label="Filter posts by category">
+    <a class="product-pill" href="{% url 'blog' %}"{% if not selected_category %} aria-current="page"{% endif %}>All</a>
+    {% for slug, label in blog_categories %}
+    <a class="product-pill" href="{% url 'blog' %}?category={{ slug }}"{% if selected_category == slug %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+</nav>
 
 <section class="programs-list">
     {% for post in posts %}
@@ -21,6 +28,7 @@
             <div class="photo-placeholder"><span>Photo coming soon</span></div>
         {% endif %}
         <div class="program-detail-text">
+            {% if post.category %}<span class="mv-label">{{ post.get_category_display }}</span>{% endif %}
             <span class="mv-label">{{ post.published_at|default:post.created_at|date:"F j, Y" }} &middot; {{ post.author }}</span>
             <h2><a href="{% url 'blog_detail' post.slug %}">{{ post.title }}</a></h2>
             <p>{{ post.excerpt }}</p>
@@ -28,11 +36,8 @@
     </div>
     {% empty %}
     <div class="program-detail-card reveal">
-        <div class="photo-placeholder"><span>Photo coming soon</span></div>
         <div class="program-detail-text">
-            <span class="mv-label">Coming Soon</span>
-            <h2>Our first blog post is on the way</h2>
-            <p>We're preparing stories from our classrooms, competitions, and communities. Check back soon.</p>
+            <h2>{{ mindset_edit_empty_state }}</h2>
         </div>
     </div>
     {% endfor %}

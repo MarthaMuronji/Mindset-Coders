@@ -9,14 +9,14 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 
-def _redirect_to(target_name, fragment=''):
+def _redirect_to(target_name, fragment='', kwargs=None):
     """Permanent redirect to another named route, built with reverse.
 
     The old page addresses now live inside the new pages, so each one
     hands the visitor straight to the section that replaced it.
     """
-    def redirect_view(request):
-        url = reverse(target_name)
+    def redirect_view(request, **request_kwargs):
+        url = reverse(target_name, kwargs=kwargs or request_kwargs)
         if fragment:
             url = '{}#{}'.format(url, fragment)
         return HttpResponsePermanentRedirect(url)
@@ -56,8 +56,11 @@ urlpatterns = [
     path('review/password/', views.ReviewPasswordChangeView.as_view(), name='review_password'),
     path('review/story/<int:pk>/', views.review_action, name='review_action'),
     path('resources/', _redirect_to('shop'), name='resources'),
-    path('blog/', views.blog, name='blog'),
-    path('blog/<slug:slug>/', views.blog_detail, name='blog_detail'),
+    path('the-mindset-edit/', views.blog, name='blog'),
+    path('the-mindset-edit/<slug:slug>/', views.blog_detail, name='blog_detail'),
+    # The old blog addresses keep working with permanent redirects
+    path('blog/', _redirect_to('blog'), name='blog_legacy'),
+    path('blog/<slug:slug>/', _redirect_to('blog_detail'), name='blog_legacy_detail'),
     path('team/login/', team.TeamLoginView.as_view(), name='team_login'),
     path(
         'team/password/forgot/',

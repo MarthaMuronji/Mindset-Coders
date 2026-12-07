@@ -3,7 +3,7 @@
 {% block content %}
   <div class="team-heading">
     <a class="team-back-link" href="{% url 'team_home' %}">Team home</a>
-    <h1>Blog posts</h1>
+    <h1>{{ page_title }}</h1>
   </div>
   <form method="get" class="team-panel team-filters">
     <div class="team-field">
@@ -23,6 +23,7 @@
           <div class="team-card-heading">
             <h2>{{ post.title|default:"Untitled post" }}</h2>
             <span class="team-status">{% if post.published %}Published{% else %}Draft{% endif %}</span>
+            {% if post.category %}<span class="team-status">{{ post.get_category_display }}</span>{% endif %}
           </div>
           <p>{% if post.published %}Published {{ post.published_at|default:post.created_at|date:"j M Y, g:i a" }}{% else %}Last updated {{ post.updated_at|date:"j M Y, g:i a" }}{% endif %}</p>
           <div class="team-filter-actions">

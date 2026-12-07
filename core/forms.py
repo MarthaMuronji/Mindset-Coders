@@ -63,7 +63,7 @@ class BlogPostForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields = ('title', 'excerpt', 'author', 'content')
+        fields = ('title', 'excerpt', 'category', 'author', 'content')
 
     def clean_author(self):
         return self.cleaned_data.get('author') or 'Mindset Coders Team'

@@ -7,9 +7,19 @@ from django.utils.text import slugify
 
 
 class Post(models.Model):
+    CATEGORY_CHOICES = [
+        ('education', 'Education'),
+        ('ai-technology', 'AI & Technology'),
+        ('parenting', 'Parenting'),
+        ('curriculum', 'Curriculum'),
+        ('african-innovation', 'African Innovation'),
+        ('culture-society', 'Culture & Society'),
+    ]
+
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True, blank=True)
     excerpt = models.CharField(max_length=300, help_text="Short summary shown on the blog list page")
+    category = models.CharField(max_length=30, choices=CATEGORY_CHOICES, blank=True, default='')
     content = models.TextField()
     cover_image = models.ImageField(upload_to='blog/', blank=True, null=True)
     author = models.CharField(max_length=100, default="Mindset Coders Team")

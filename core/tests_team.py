@@ -286,7 +286,7 @@ class TeamPagesTests(TestCase):
             '/', '/about/', '/contact/', '/join/', '/steam-experience/',
             '/for-schools/', '/partners/', '/global-opportunities/',
             '/innovators-circle/', '/impact/', '/shop/', '/privacy/',
-            '/refund-policy/', '/share-your-story/', '/blog/',
+            '/refund-policy/', '/share-your-story/', '/the-mindset-edit/',
         )
         for url in public_urls:
             response = self.client.get(url)

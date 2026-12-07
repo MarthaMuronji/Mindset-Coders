@@ -80,7 +80,7 @@
         <div class="footer-brand"><img src="{% static 'images/mindset-logo-white.png' %}" alt="Mindset Coders" width="320" height="160" loading="lazy"></div>
 
         <ul class="footer-links">
-    {% if blog_available %}<li><a href="{% url 'blog' %}">Blog</a></li>{% endif %}
+    {% if blog_available %}<li><a href="{% url 'blog' %}">{{ mindset_edit_name }}</a></li>{% endif %}
     <li><a href="{% url 'innovators_circle' %}">Innovators' Circle</a></li>
     {% comment %}<li><a href="{% url 'university_preparation' %}">University Preparation</a></li>{% endcomment %}
     <li><a href="{% url 'shop' %}">Shop</a></li>
