@@ -18,6 +18,20 @@ ALLOWED_TAGS = frozenset({
 })
 ALLOWED_CLASSES = frozenset({'post-navy', 'post-green', 'post-highlight'})
 BLOCK_TAG_PATTERN = re.compile(r'<(?:p|h2|h3|ul|ol|blockquote)(?:\s|>)', re.IGNORECASE)
+INTERNAL_IMAGE_SRC = re.compile(r'^/the-mindset-edit/images/[0-9]+/$')
+SAFE_IMAGE_PREFIX = 'https://mindset-image.invalid'
+IMAGE_TAG_PATTERN = re.compile(r'<img\b[^>]*>', re.IGNORECASE)
+IMAGE_SRC_PATTERN = re.compile(r'\bsrc\s*=\s*(["\'])(.*?)\1', re.IGNORECASE)
+
+
+def _remove_untrusted_images(value):
+    def keep_internal_image(match):
+        source = IMAGE_SRC_PATTERN.search(match.group(0))
+        if not source or not INTERNAL_IMAGE_SRC.fullmatch(source.group(2)):
+            return ''
+        return match.group(0).replace(source.group(2), SAFE_IMAGE_PREFIX + source.group(2), 1)
+
+    return IMAGE_TAG_PATTERN.sub(keep_internal_image, value)
 
 
 def _paragraphs(value):
@@ -35,24 +49,26 @@ def clean_post_content(value):
     """Return post HTML with only the approved tags, attributes and classes."""
     if not value:
         return ''
+    value = _remove_untrusted_images(str(value))
     cleaned = nh3.clean(
-        str(value),
-        tags=set(ALLOWED_TAGS),
+        value,
+        tags=set(ALLOWED_TAGS) | {'img'},
         clean_content_tags={'script', 'style'},
-        attributes={'a': {'href'}},
+        attributes={'a': {'href'}, 'img': {'src', 'alt'}},
         allowed_classes={'span': set(ALLOWED_CLASSES)},
         link_rel='noopener noreferrer',
         set_tag_attribute_values={'a': {'target': '_blank'}},
         url_schemes={'http', 'https', 'mailto'},
         url_relative='deny',
     ).strip()
+    cleaned = cleaned.replace(SAFE_IMAGE_PREFIX, '')
     if not cleaned:
         return ''
     # Legacy posts were saved as plain text with no block tags. Keep their
     # paragraphs and line breaks instead of rendering one long line.
     if not BLOCK_TAG_PATTERN.search(cleaned):
         cleaned = _paragraphs(cleaned)
-    if not re.sub(r'<[^>]+>', '', cleaned).replace('&nbsp;', ' ').strip():
+    if not re.sub(r'<[^>]+>', '', cleaned).replace('&nbsp;', ' ').strip() and '<img ' not in cleaned:
         return ''
     return cleaned
 

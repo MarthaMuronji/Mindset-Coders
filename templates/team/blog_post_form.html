@@ -11,7 +11,7 @@
     <h1>{{ page_title }}</h1>
   </div>
   {% if save_error %}<div class="team-errors" role="alert">{{ save_error }}</div>{% endif %}
-  <form method="post" class="team-panel team-form">
+  <form method="post" class="team-panel team-form" data-image-upload-url="{% url 'team_blog_image_upload' %}">
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="team-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     {% for field in form %}
@@ -49,6 +49,7 @@
           </span>
           <span class="ql-formats">
             <button class="ql-link" type="button" aria-label="Link" title="Link"></button>
+            <button class="ql-image" type="button" aria-label="Add image" title="Add image"></button>
             <button class="ql-post-navy" type="button" aria-label="Navy text" title="Navy text"></button>
             <button class="ql-post-green" type="button" aria-label="Green text" title="Green text"></button>
             <button class="ql-post-highlight" type="button" aria-label="Highlight" title="Highlight"></button>

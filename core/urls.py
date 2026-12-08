@@ -57,6 +57,7 @@ urlpatterns = [
     path('review/story/<int:pk>/', views.review_action, name='review_action'),
     path('resources/', _redirect_to('shop'), name='resources'),
     path('the-mindset-edit/', views.blog, name='blog'),
+    path('the-mindset-edit/images/<int:pk>/', views.blog_image, name='blog_image'),
     path('the-mindset-edit/<slug:slug>/', views.blog_detail, name='blog_detail'),
     # The old blog addresses keep working with permanent redirects
     path('blog/', _redirect_to('blog'), name='blog_legacy'),
@@ -76,6 +77,7 @@ urlpatterns = [
     path('team/', team.team_home, name='team_home'),
     path('team/blog/', views.team_blog_posts, name='team_blog_posts'),
     path('team/blog/new/', views.team_blog_create, name='team_blog_create'),
+    path('team/blog/images/upload/', views.team_blog_image_upload, name='team_blog_image_upload'),
     path('team/blog/<int:pk>/edit/', views.team_blog_edit, name='team_blog_edit'),
     path('team/blog/<int:pk>/preview/', views.team_blog_preview, name='team_blog_preview'),
     path('team/blog/<int:pk>/delete/', views.team_blog_delete, name='team_blog_delete'),
