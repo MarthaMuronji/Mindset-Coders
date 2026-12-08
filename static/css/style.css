@@ -3029,6 +3029,76 @@ a.build-card:focus-visible {
     margin-bottom: 0;
 }
 
+/* ===== Post body from The Mindset Edit editor ===== */
+.post-navy {
+    color: var(--navy);
+}
+
+.post-green {
+    color: var(--green-dark);
+}
+
+.post-highlight {
+    background: var(--green-light);
+    color: var(--navy);
+}
+
+.post-body {
+    max-width: 72ch;
+    overflow-wrap: anywhere;
+}
+
+.post-body h2,
+.post-body h3 {
+    color: var(--navy);
+    text-align: left;
+}
+
+.post-body h2 {
+    font-size: 28px;
+    margin: 28px 0 14px;
+}
+
+.post-body h3 {
+    font-size: 22px;
+    margin: 24px 0 12px;
+}
+
+.post-body ul,
+.post-body ol {
+    margin: 0 0 16px 1.35rem;
+    color: var(--text-muted);
+}
+
+.post-body ul {
+    list-style: disc;
+}
+
+.post-body ol {
+    list-style: decimal;
+}
+
+.post-body li {
+    margin-bottom: 8px;
+}
+
+.post-body blockquote {
+    margin: 20px 0;
+    padding: 12px 18px;
+    border-left: 4px solid var(--green-dark);
+    background: var(--green-light);
+    color: var(--navy);
+}
+
+.post-body a {
+    color: var(--green-dark);
+    text-decoration: underline;
+}
+
+.post-body a:hover {
+    color: var(--navy);
+}
+
 /* Photos note above the submit button */
 .photos-note {
     font-size: 14px;

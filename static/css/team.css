@@ -135,6 +135,85 @@
     resize: vertical;
 }
 
+/* ===== The Mindset Edit editor ===== */
+.team-editor .ql-toolbar.ql-snow {
+    border-color: var(--neutral-border);
+    border-radius: 8px 8px 0 0;
+    background: var(--white);
+}
+
+.team-editor .ql-container.ql-snow {
+    border-color: var(--neutral-border);
+    border-radius: 0 0 8px 8px;
+    font-family: 'Inter', Arial, sans-serif;
+    font-size: 16px;
+}
+
+.team-editor .ql-editor {
+    min-height: 360px;
+    overflow-wrap: anywhere;
+    color: var(--navy);
+}
+
+.team-editor .ql-editor h2,
+.team-editor .ql-editor h3 {
+    color: var(--navy);
+}
+
+.team-editor .ql-editor ul {
+    list-style: disc;
+}
+
+.team-editor .ql-editor ol {
+    list-style: decimal;
+}
+
+.team-editor .ql-editor blockquote {
+    margin: 20px 0;
+    padding: 12px 18px;
+    border-left: 4px solid var(--green-dark);
+    background: var(--green-light);
+    color: var(--navy);
+}
+
+.team-editor .ql-editor a {
+    color: var(--green-dark);
+    text-decoration: underline;
+}
+
+.team-editor .ql-toolbar .ql-post-navy,
+.team-editor .ql-toolbar .ql-post-green,
+.team-editor .ql-toolbar .ql-post-highlight {
+    width: 30px;
+}
+
+.team-editor .ql-toolbar .ql-post-navy::after,
+.team-editor .ql-toolbar .ql-post-green::after,
+.team-editor .ql-toolbar .ql-post-highlight::after {
+    content: 'A';
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.team-editor .ql-toolbar .ql-post-navy::after {
+    color: var(--navy);
+}
+
+.team-editor .ql-toolbar .ql-post-green::after {
+    color: var(--green-dark);
+}
+
+.team-editor .ql-toolbar .ql-post-highlight::after {
+    background: var(--green-light);
+    color: var(--navy);
+    padding: 0 2px;
+}
+
+.team-editor-noscript {
+    color: var(--navy-dark);
+    font-weight: 600;
+}
+
 .team-form .btn,
 .team-filter-actions .btn,
 .team-filters > .btn,

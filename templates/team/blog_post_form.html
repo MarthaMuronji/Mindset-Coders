@@ -1,4 +1,9 @@
 {% extends "team/base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'vendor/quill/quill.snow.css' %}">
+{% endblock %}
 
 {% block content %}
   <div class="team-heading">
@@ -10,13 +15,51 @@
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="team-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     {% for field in form %}
-      <div class="team-field">
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {% if field.help_text %}<p>{{ field.help_text }}</p>{% endif %}
-        {% if field.errors %}<div class="team-errors" role="alert">{{ field.errors }}</div>{% endif %}
-      </div>
+      {% if field.name != 'content' %}
+        <div class="team-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p>{{ field.help_text }}</p>{% endif %}
+          {% if field.errors %}<div class="team-errors" role="alert">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endif %}
     {% endfor %}
+    <div class="team-field">
+      <label for="id_content">{{ form.content.label }}</label>
+      <noscript>
+        <p class="team-editor-noscript">The editor needs JavaScript. Enable JavaScript in your browser to write a post.</p>
+      </noscript>
+      <div class="team-editor">
+        <div id="post-editor-toolbar">
+          <span class="ql-formats">
+            <button class="ql-bold" type="button" aria-label="Bold" title="Bold"></button>
+            <button class="ql-italic" type="button" aria-label="Italic" title="Italic"></button>
+          </span>
+          <span class="ql-formats">
+            <select class="ql-header" aria-label="Heading">
+              <option value="2">Heading</option>
+              <option value="3">Subheading</option>
+              <option value="" selected>Normal</option>
+            </select>
+          </span>
+          <span class="ql-formats">
+            <button class="ql-list" value="bullet" type="button" aria-label="Bulleted list" title="Bulleted list"></button>
+            <button class="ql-list" value="ordered" type="button" aria-label="Numbered list" title="Numbered list"></button>
+            <button class="ql-blockquote" type="button" aria-label="Quote" title="Quote"></button>
+          </span>
+          <span class="ql-formats">
+            <button class="ql-link" type="button" aria-label="Link" title="Link"></button>
+            <button class="ql-post-navy" type="button" aria-label="Navy text" title="Navy text"></button>
+            <button class="ql-post-green" type="button" aria-label="Green text" title="Green text"></button>
+            <button class="ql-post-highlight" type="button" aria-label="Highlight" title="Highlight"></button>
+            <button class="ql-clean" type="button" aria-label="Clear formatting" title="Clear formatting"></button>
+          </span>
+        </div>
+        <div id="post-editor"></div>
+      </div>
+      <input type="hidden" name="content" id="id_content" value="{{ editor_content }}">
+      {% if form.content.errors %}<div class="team-errors" role="alert">{{ form.content.errors }}</div>{% endif %}
+    </div>
     {% if post.pk %}
       <section class="team-panel">
         <h2>Post address</h2>
@@ -36,4 +79,9 @@
       {% if post.pk %}<a class="btn btn-danger" href="{% url 'team_blog_delete' post.pk %}">Delete post</a>{% endif %}
     </div>
   </form>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'vendor/quill/quill.js' %}"></script>
+  <script src="{% static 'js/post-editor.js' %}"></script>
 {% endblock %}

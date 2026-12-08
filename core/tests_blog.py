@@ -174,10 +174,10 @@ class BlogTests(TestCase):
         )
         self.assertContains(response, 'Back to The Mindset Edit')
 
-    def test_post_metadata_and_body_escaping(self):
+    def test_post_metadata_and_body_cleaning(self):
         post = self.make_post(
             title='Metadata story', excerpt='Description from the excerpt.',
-            content='<script>alert("no")</script>', published=True,
+            content='<p>Safe body</p><script>alert("no")</script>', published=True,
         )
         response = self.client.get('/the-mindset-edit/{}/'.format(post.slug))
         self.assertContains(response, '<meta name="description" content="Description from the excerpt.">')
@@ -185,8 +185,9 @@ class BlogTests(TestCase):
         self.assertContains(response, '<meta property="og:url" content="http://testserver/the-mindset-edit/{}/">'.format(post.slug))
         self.assertContains(response, '<meta property="og:type" content="article">')
         self.assertContains(response, '<meta name="twitter:description" content="Description from the excerpt.">')
-        self.assertContains(response, '&lt;script&gt;alert(&quot;no&quot;)&lt;/script&gt;')
+        self.assertContains(response, '<p>Safe body</p>')
         self.assertNotContains(response, '<script>alert')
+        self.assertNotContains(response, 'alert(&quot;no&quot;)')
 
 
 class BlogDatabaseUnavailableTests(SimpleTestCase):

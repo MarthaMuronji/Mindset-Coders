@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load post_content %}
 
 {% block title %}{{ post.title }} | Mindset Coders Uganda{% endblock %}
 {% block meta_description %}{{ post.excerpt }}{% endblock %}
@@ -27,8 +28,8 @@
             <img src="{{ post.cover_image.url }}" alt="{{ post.title }}">
         </div>
     {% endif %}
-    <div class="story-text">
-        {{ post.content|linebreaks }}
+    <div class="story-text post-body">
+        {{ post.content|post_content }}
     </div>
 </section>
 
