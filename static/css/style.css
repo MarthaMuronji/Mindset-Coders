@@ -3099,6 +3099,14 @@ a.build-card:focus-visible {
     color: var(--navy);
 }
 
+.post-body img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1rem 0;
+    border-radius: 12px;
+}
+
 /* Photos note above the submit button */
 .photos-note {
     font-size: 14px;

@@ -1,4 +1,5 @@
 import csv
+import io
 import logging
 from datetime import date, datetime
 from functools import wraps
@@ -16,13 +17,14 @@ from django.core.paginator import Paginator
 from django.db import Error, transaction
 from django.db.models import Count
 from django.db.models.functions import Coalesce
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .audit import record_audit_event
 from .forms import (
@@ -35,7 +37,7 @@ from .forms import (
     ReviewStoryForm,
     StoryForm,
 )
-from .models import CareerRoleState, ContactMessage, JobApplication, Post, Story
+from .models import CareerRoleState, ContactMessage, JobApplication, Post, PostImage, Story
 from .notifications import send_contact_notification
 from .spam import (
     contact_rate_limit_exceeded,
@@ -1137,6 +1139,53 @@ def _blog_owner_denial(request):
     ):
         return None
     return _deny_or_login(request)
+
+
+def team_blog_image_upload(request):
+    denied = _blog_owner_denial(request)
+    if denied:
+        return denied
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    uploaded = request.FILES.get('image')
+    if not uploaded:
+        return JsonResponse({'error': 'Choose an image to upload.'}, status=400)
+    if uploaded.size > 4 * 1024 * 1024:
+        return JsonResponse({'error': 'That file is too large. Please choose an image under 4 MB.'}, status=400)
+    try:
+        image = Image.open(uploaded)
+        image.verify()
+        uploaded.seek(0)
+        image = Image.open(uploaded)
+        if image.format not in {'JPEG', 'PNG', 'WEBP'}:
+            raise ValueError('Unsupported image format')
+        image = ImageOps.exif_transpose(image)
+        has_alpha = 'A' in image.getbands() or 'transparency' in image.info
+        image.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+        if has_alpha:
+            output = image.convert('RGBA')
+            output_format, content_type = 'PNG', 'image/png'
+            save_options = {'optimize': True}
+        else:
+            output = image.convert('RGB')
+            output_format, content_type = 'JPEG', 'image/jpeg'
+            save_options = {'quality': 80, 'optimize': True}
+        result = io.BytesIO()
+        output.save(result, format=output_format, **save_options)
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+        return JsonResponse({'error': 'Choose a valid JPEG, PNG or WebP image.'}, status=400)
+    stored = PostImage.objects.create(
+        data=result.getvalue(), content_type=content_type,
+        width=output.width, height=output.height,
+    )
+    return JsonResponse({'url': reverse('blog_image', kwargs={'pk': stored.pk})})
+
+
+def blog_image(request, pk):
+    image = get_object_or_404(PostImage.objects.only('data', 'content_type'), pk=pk)
+    response = HttpResponse(bytes(image.data), content_type=image.content_type)
+    response['Cache-Control'] = 'public, max-age=31536000, immutable'
+    return response
 
 
 def _blog_editor_response(request, post, form):

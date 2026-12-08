@@ -50,6 +50,14 @@ class Post(models.Model):
         super().save(*args, **kwargs)
 
 
+class PostImage(models.Model):
+    data = models.BinaryField()
+    content_type = models.CharField(max_length=20)
+    width = models.PositiveIntegerField()
+    height = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class Story(models.Model):
     """A story sent through the Share your story form, reviewed in the admin.
 
