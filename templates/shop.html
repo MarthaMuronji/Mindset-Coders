@@ -3,8 +3,8 @@
 
 {% block title %}Shop | STEAM learning kits and resources from Mindset Coders{% endblock %}
 {% block meta_title_og %}Shop | STEAM learning kits and resources from Mindset Coders{% endblock %}
-{% block meta_description %}Learning kits and resources from Mindset Coders, including RoboBOX, Byte Thinks / AI Unplugged, robotics kits and teacher resources.{% endblock %}
-{% block og_description %}Learning kits and resources from Mindset Coders, including RoboBOX, Byte Thinks / AI Unplugged, robotics kits and teacher resources.{% endblock %}
+{% block meta_description %}Learning kits and resources from Mindset Coders, including RoboBOX, Byte Thinks / AI Unplugged, robotics kits and teacher resources. Send an enquiry to order.{% endblock %}
+{% block og_description %}Learning kits and resources from Mindset Coders, including RoboBOX, Byte Thinks / AI Unplugged, robotics kits and teacher resources. Send an enquiry to order.{% endblock %}
 
 {% block content %}
 
@@ -21,6 +21,7 @@
 <section class="home-section section-decor reveal" id="products">
     <div class="dot-grid dot-grid--section dot-grid--section-tr" aria-hidden="true"></div>
     <h2>Our products</h2>
+    <p class="section-subtitle">Online ordering is not open yet. For now, send us a message and we will help you.</p>
     <div class="build-cards-grid">
         {% for product in products %}
         {% cycle 'reveal-delay-1' 'reveal-delay-2' 'reveal-delay-3' 'reveal-delay-4' 'reveal-delay-5' as delay silent %}
@@ -38,7 +39,10 @@
             <h3><a class="shop-book-title" href="{% url 'shop_product_detail' product.slug %}">{{ product.name }}</a></h3>
             <p>{{ product.tagline }}</p>
             {% if product.ages %}<p class="shop-book-ages">Ages: {{ product.ages }}</p>{% endif %}
-            <p class="shop-book-price">UGX {{ product.display_price }}</p>
+            <p class="shop-book-price">
+                {% if product.show_previous_price %}<del>UGX {{ product.display_previous_price }}</del><span class="shop-book-sr-only">Was UGX {{ product.display_previous_price }}, now UGX {{ product.display_price }}</span>{% endif %}
+                <strong>UGX {{ product.display_price }}</strong>
+            </p>
             <a href="{% url 'contact' %}?topic=products" class="btn btn-green btn-sm" data-umami-event="contact-products" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Ask about this</a>
             {% else %}
             <div class="logo-placeholder">Photo coming soon</div>

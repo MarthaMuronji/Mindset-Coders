@@ -14,7 +14,10 @@
     {% if product.series %}<p class="shop-book-series">{{ product.series }}</p>{% endif %}
     <p>{{ product.tagline }}</p>
     {% if product.ages %}<p class="shop-book-ages">Ages: {{ product.ages }}</p>{% endif %}
-    <p class="shop-book-price">UGX {{ display_price }}</p>
+    <p class="shop-book-price">
+        {% if product.show_previous_price %}<del>UGX {{ display_previous_price }}</del><span class="shop-book-sr-only">Was UGX {{ display_previous_price }}, now UGX {{ display_price }}</span>{% endif %}
+        <strong>UGX {{ display_price }}</strong>
+    </p>
     <a href="{% url 'contact' %}?topic=products" class="btn btn-green" data-umami-event="contact-products" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Ask about this</a>
 </section>
 

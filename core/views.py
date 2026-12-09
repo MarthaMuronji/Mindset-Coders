@@ -835,6 +835,7 @@ SHOP_BOOKS = [
         'ages': '6 to 16 years',
         'price': 35000,
         'previous_price': 45000,
+        'show_previous_price': True,
         'image_width': 900,
         'image_height': 600,
         'tag': 'Christmas offer',
@@ -983,6 +984,12 @@ SHOP_BOOKS = [
 SHOP_BOOKS_BY_SLUG = {book['slug']: book for book in SHOP_BOOKS}
 
 PRODUCTS = [
+    *[{
+        **book,
+        'is_book': True,
+        'display_price': '{:,}'.format(book['price']),
+        'display_previous_price': '{:,}'.format(book['previous_price']),
+    } for book in SHOP_BOOKS],
     {'name': "Byte's World / Coding Unplugged"},
     {'name': 'Byte Thinks / AI Unplugged'},
     {'name': 'RoboBOX'},
@@ -990,11 +997,6 @@ PRODUCTS = [
     {'name': 'STEAM learning kits'},
     {'name': 'Teacher resources'},
     {'name': 'Mission cards and other learning resources'},
-    *[{
-        **book,
-        'is_book': True,
-        'display_price': '{:,}'.format(book['price']),
-    } for book in SHOP_BOOKS],
 ]
 
 def shop(request):
@@ -1016,6 +1018,7 @@ def shop_product_detail(request, slug):
     return render(request, 'shop_product_detail.html', {
         'product': product,
         'display_price': '{:,}'.format(book['price']),
+        'display_previous_price': '{:,}'.format(book['previous_price']),
     })
 
 def impact(request):
