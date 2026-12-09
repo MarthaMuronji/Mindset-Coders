@@ -2425,6 +2425,131 @@ a.build-card:focus-visible {
     margin-top: 0;
 }
 
+.shop-book-tag {
+    display: inline-block;
+    width: fit-content;
+    margin-bottom: 12px;
+    padding: 6px 12px;
+    border: 1px solid var(--green-border);
+    border-radius: 999px;
+    background: var(--green-light);
+    color: var(--navy);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.shop-book-title {
+    color: var(--navy);
+    text-decoration: none;
+}
+
+.shop-book-title:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--green-dark);
+}
+
+.shop-book-hero {
+    width: min(calc(100% - 48px), 700px);
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.shop-book-hero h1 {
+    max-width: 100%;
+    font-size: clamp(1.75rem, 7.5vw, 2.5rem);
+    overflow-wrap: anywhere;
+}
+
+.shop-book-ages,
+.shop-book-series {
+    color: var(--navy);
+    font-weight: 600;
+}
+
+.shop-book-price {
+    color: var(--navy);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.shop-book-tile-image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.shop-book-tile-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.shop-book-tile-image .logo-placeholder {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 12px;
+}
+
+.shop-book-tile-image [hidden],
+.shop-book-detail-image-wrap [hidden] {
+    display: none;
+}
+
+.shop-book-detail-image-wrap {
+    margin: 0 0 32px;
+}
+
+.shop-book-detail-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+.shop-book-detail-placeholder {
+    margin-bottom: 32px;
+}
+
+.shop-book-detail {
+    width: min(100% - 48px, 860px);
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.shop-book-intro,
+.shop-book-section p,
+.shop-book-closing p {
+    line-height: 1.8;
+}
+
+.shop-book-section {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--green-border-light);
+}
+
+.shop-book-section h2 {
+    color: var(--navy);
+}
+
+.shop-book-section li {
+    margin-bottom: 8px;
+    line-height: 1.65;
+}
+
+.shop-book-closing {
+    margin-top: 32px;
+    padding: 20px 24px;
+    border-left: 4px solid var(--green-dark);
+    border-radius: 8px;
+    background: var(--green-surface);
+    color: var(--navy);
+}
+
 /* ===== Impact and Stories page ===== */
 
 /* Placeholder label sits below the story line */
@@ -5655,5 +5780,11 @@ a.build-card:focus-visible {
     .careers-hero {
         padding: 36px 16px 40px;
         margin: 16px 16px 36px;
+    }
+}
+
+@media (max-width: 600px) {
+    .about-hero.shop-book-hero h1 {
+        font-size: 28px;
     }
 }

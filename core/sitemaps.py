@@ -3,6 +3,7 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
 from .models import Post
+from .views import SHOP_BOOKS
 
 
 class StaticViewSitemap(Sitemap):
@@ -24,6 +25,10 @@ class StaticViewSitemap(Sitemap):
             'share_story',
             'contact',
         ]
+        pages.extend(
+            ('shop_product_detail', book['slug'])
+            for book in SHOP_BOOKS
+        )
         # The STEAM Experience page joins the sitemap only once it is public
         if getattr(settings, 'STEAM_EXPERIENCE_PUBLIC', False):
             pages.append('steam_experience')
@@ -36,6 +41,8 @@ class StaticViewSitemap(Sitemap):
         return pages
 
     def location(self, item):
+        if isinstance(item, tuple):
+            return reverse(item[0], kwargs={'slug': item[1]})
         return reverse(item)
 
 

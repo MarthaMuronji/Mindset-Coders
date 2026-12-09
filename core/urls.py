@@ -47,6 +47,7 @@ urlpatterns = [
     path('careers/apply/', views.careers_apply, name='careers_apply'),
     path('refund-policy/', views.refund_policy, name='refund_policy'),
     path('shop/', views.shop, name='shop'),
+    path('shop/<slug:slug>/', views.shop_product_detail, name='shop_product_detail'),
     path('steam-experience/', views.steam_experience, name='steam_experience'),
     path('impact/', views.impact, name='impact'),
     path('share-your-story/', views.share_story, name='share_story'),

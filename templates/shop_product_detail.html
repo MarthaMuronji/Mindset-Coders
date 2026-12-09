@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | Mindset Coders{% endblock %}
+{% block meta_title_og %}{{ product.name }} | Mindset Coders{% endblock %}
+{% block meta_description %}{{ product.intro }}{% endblock %}
+{% block og_description %}{{ product.intro }}{% endblock %}
+
+{% block content %}
+<section class="about-hero reveal shop-book-hero">
+    <span class="badge"><a href="{% url 'shop' %}">Shop</a></span>
+    {% if product.tag %}<span class="shop-book-tag">{{ product.tag }}</span>{% endif %}
+    <h1>{{ product.name }}</h1>
+    {% if product.series %}<p class="shop-book-series">{{ product.series }}</p>{% endif %}
+    <p>{{ product.tagline }}</p>
+    {% if product.ages %}<p class="shop-book-ages">Ages: {{ product.ages }}</p>{% endif %}
+    <p class="shop-book-price">UGX {{ display_price }}</p>
+    <a href="{% url 'contact' %}?topic=products" class="btn btn-green" data-umami-event="contact-products" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Ask about this</a>
+</section>
+
+<section class="home-section shop-book-detail reveal">
+    {% if product.image_exists %}
+    <figure class="shop-book-detail-image-wrap">
+        <img class="shop-book-detail-image" src="{% static product.image_path %}" alt="Cover of {{ product.name }} and an open page" width="{{ product.image_width }}" height="{{ product.image_height }}" onerror="this.hidden=true; this.nextElementSibling.hidden=false">
+        <div class="logo-placeholder" hidden>Photo coming soon</div>
+    </figure>
+    {% else %}
+    <div class="logo-placeholder shop-book-detail-placeholder">Photo coming soon</div>
+    {% endif %}
+    <p class="shop-book-intro">{{ product.intro }}</p>
+    {% for section in product.sections %}
+    <section class="shop-book-section">
+        <h2>{{ section.heading }}</h2>
+        {% if section.items %}
+        <ul>
+            {% for item in section.items %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if section.paragraph %}<p>{{ section.paragraph }}</p>{% endif %}
+    </section>
+    {% endfor %}
+    <section class="shop-book-closing">
+        <p>{{ product.closing }}</p>
+    </section>
+</section>
+{% endblock %}
