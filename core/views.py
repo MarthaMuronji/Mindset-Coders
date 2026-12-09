@@ -874,6 +874,7 @@ SHOP_BOOKS = [
         'show_previous_price': True,
         'image_width': 900,
         'image_height': 900,
+        'tag': 'Christmas offer',
         'intro': 'In a world where information is everywhere, the ability to think independently, ask meaningful questions and solve problems is more important than ever. Designed for children aged 8 to 12 years, this engaging activity workbook takes young learners on an exciting adventure with Kato, Zuri and Byte, their friendly robot learning companion. Through relatable scenarios, fun puzzles and real-world challenges, children learn to explore different perspectives, make informed decisions and develop creative solutions.',
         'sections': [
             {'heading': "What's inside", 'items': [
@@ -910,6 +911,7 @@ SHOP_BOOKS = [
         'show_previous_price': True,
         'image_width': 900,
         'image_height': 900,
+        'tag': 'Christmas offer',
         'intro': 'Artificial Intelligence is transforming the world our children are growing up in. But how can we help them understand AI beyond simply using it? Designed for children aged 7 to 12 years, this practical and engaging workbook introduces young learners to the exciting world of Artificial Intelligence and Machine Learning through relatable stories, interactive activities and real-world examples. Join Kato, Zuri and Byte on a learning adventure that makes complex technology concepts simple, accessible and fun, with examples that reflect the everyday experiences of African children.',
         'sections': [
             {'heading': 'What will your child learn', 'items': [
@@ -950,6 +952,7 @@ SHOP_BOOKS = [
         'show_previous_price': True,
         'image_width': 900,
         'image_height': 900,
+        'tag': 'Christmas offer',
         'intro': "What happens when Zuri's favourite toy car, Zoom, suddenly stops moving? Instead of giving up, Zuri decides to investigate. Together with Kato, she explores, asks questions, tries different ideas and discovers the importance of perseverance and creative problem-solving. Beautifully illustrated with relatable African characters, this delightful children's storybook introduces young readers to foundational STEAM concepts and essential life skills through the magic of storytelling.",
         'sections': [
             {'heading': 'What makes this book special', 'items': [
