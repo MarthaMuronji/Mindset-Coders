@@ -22,6 +22,7 @@ INTERNAL_IMAGE_SRC = re.compile(r'^/the-mindset-edit/images/[0-9]+/$')
 SAFE_IMAGE_PREFIX = 'https://mindset-image.invalid'
 IMAGE_TAG_PATTERN = re.compile(r'<img\b[^>]*>', re.IGNORECASE)
 IMAGE_SRC_PATTERN = re.compile(r'\bsrc\s*=\s*(["\'])(.*?)\1', re.IGNORECASE)
+CLEANED_IMAGE_SRC_PATTERN = re.compile(r'(?:^|\s)src\s*=\s*(["\'])(.*?)\1', re.IGNORECASE)
 
 
 def _remove_untrusted_images(value):
@@ -30,6 +31,16 @@ def _remove_untrusted_images(value):
         if not source or not INTERNAL_IMAGE_SRC.fullmatch(source.group(2)):
             return ''
         return match.group(0).replace(source.group(2), SAFE_IMAGE_PREFIX + source.group(2), 1)
+
+    return IMAGE_TAG_PATTERN.sub(keep_internal_image, value)
+
+
+def _remove_images_with_untrusted_cleaned_src(value):
+    def keep_internal_image(match):
+        source = CLEANED_IMAGE_SRC_PATTERN.search(match.group(0))
+        if not source or not INTERNAL_IMAGE_SRC.fullmatch(source.group(2)):
+            return ''
+        return match.group(0)
 
     return IMAGE_TAG_PATTERN.sub(keep_internal_image, value)
 
@@ -62,6 +73,7 @@ def clean_post_content(value):
         url_relative='deny',
     ).strip()
     cleaned = cleaned.replace(SAFE_IMAGE_PREFIX, '')
+    cleaned = _remove_images_with_untrusted_cleaned_src(cleaned)
     if not cleaned:
         return ''
     # Legacy posts were saved as plain text with no block tags. Keep their

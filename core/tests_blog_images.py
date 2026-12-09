@@ -98,6 +98,29 @@ class BlogImageTests(TestCase):
         self.assertNotIn('onerror', cleaned)
         self.assertNotIn('javascript:', cleaned)
 
+    def test_cleaner_removes_external_src_hidden_in_data_attribute(self):
+        cleaned = clean_post_content(
+            "<img data-x='src=\"/the-mindset-edit/images/1/\"' "
+            'src="https://example.com/pixel.png">'
+        )
+        self.assertNotIn('<img', cleaned)
+
+    def test_cleaner_removes_external_src_when_alt_contains_internal_path(self):
+        cleaned = clean_post_content(
+            '<img alt="src=\"/the-mindset-edit/images/1/\"" '
+            'src="https://example.com/pixel.png">'
+        )
+        self.assertNotIn('<img', cleaned)
+
+    def test_cleaner_never_keeps_an_external_duplicate_src(self):
+        cleaned = clean_post_content(
+            '<img src="/the-mindset-edit/images/1/" '
+            'src="https://example.com/pixel.png" alt="A view">'
+        )
+        self.assertNotIn('example.com', cleaned)
+        if '<img' in cleaned:
+            self.assertIn('src="/the-mindset-edit/images/1/"', cleaned)
+
     def test_post_image_renders_in_blog_detail(self):
         self.client.force_login(self.owner)
         uploaded = self.upload()
