@@ -10,6 +10,13 @@ from django.utils.html import escape
 from .views import SHOP_BOOKS
 
 
+def book_tile_html(shop_html, slug):
+    return next(
+        card for card in shop_html.split('<div class="build-card')
+        if '/shop/{}/'.format(slug) in card
+    )
+
+
 class ShopBooksTests(SimpleTestCase):
     def test_shop_and_book_detail_pages_render_without_database_access(self):
         self.assertEqual(self.client.get(reverse('shop')).status_code, 200)
@@ -31,7 +38,12 @@ class ShopBooksTests(SimpleTestCase):
                     reverse('shop_product_detail', kwargs={'slug': book['slug']})
                 )
                 self.assertContains(response, 'UGX {:,}'.format(book['price']))
-                self.assertNotContains(response, 'UGX {:,}'.format(book['previous_price']))
+                self.assertEqual(
+                    book.get('show_previous_price', False),
+                    book['slug'] == 'science-experiments-for-kids',
+                )
+                if not book.get('show_previous_price'):
+                    self.assertNotContains(response, 'UGX {:,}'.format(book['previous_price']))
                 self.assertNotContains(response, 'discount', status_code=200)
                 self.assertContains(shop, 'UGX {:,}'.format(book['price']))
         self.assertNotContains(shop, 'discount', status_code=200)
@@ -64,7 +76,11 @@ class ShopBooksTests(SimpleTestCase):
             self.assertNotRegex(page.upper(), r'\bSTEM\b')
 
     def test_shop_book_pages_do_not_add_ordering_or_stock_copy(self):
-        pages = [self.client.get(reverse('shop')).content.decode()]
+        shop_html = self.client.get(reverse('shop')).content.decode()
+        pages = [
+            book_tile_html(shop_html, book['slug'])
+            for book in SHOP_BOOKS
+        ]
         pages.extend(
             self.client.get(
                 reverse('shop_product_detail', kwargs={'slug': book['slug']})
@@ -75,6 +91,73 @@ class ShopBooksTests(SimpleTestCase):
             plain_text = unescape(re.sub(r'<[^>]*>', ' ', page)).lower()
             for term in ('stock', 'delivery', 'ordering', 'payment'):
                 self.assertNotIn(term, plain_text)
+
+    def test_science_book_shows_previous_and_current_price_with_accessible_text(self):
+        previous = 'UGX 45,000'
+        current = 'UGX 35,000'
+        accessible_text = 'Was UGX 45,000, now UGX 35,000'
+        shop_html = self.client.get(reverse('shop')).content.decode()
+        science_tile = book_tile_html(shop_html, 'science-experiments-for-kids')
+        science_page = self.client.get(
+            reverse(
+                'shop_product_detail',
+                kwargs={'slug': 'science-experiments-for-kids'},
+            )
+        ).content.decode()
+        for content in (science_tile, science_page):
+            with self.subTest(content=content[:60]):
+                self.assertIn('<del>{}</del>'.format(previous), content)
+                self.assertIn('<strong>{}</strong>'.format(current), content)
+                self.assertIn(accessible_text, content)
+
+    def test_other_books_do_not_show_a_previous_price(self):
+        shop_html = self.client.get(reverse('shop')).content.decode()
+        for book in SHOP_BOOKS:
+            if book['slug'] == 'science-experiments-for-kids':
+                continue
+            tile = book_tile_html(shop_html, book['slug'])
+            page = self.client.get(
+                reverse('shop_product_detail', kwargs={'slug': book['slug']})
+            ).content.decode()
+            previous = 'UGX {:,}'.format(book['previous_price'])
+            with self.subTest(slug=book['slug']):
+                self.assertNotIn(previous, tile)
+                self.assertNotIn(previous, page)
+
+    def test_books_appear_before_existing_products_in_requested_order(self):
+        response = self.client.get(reverse('shop'))
+        html = response.content.decode()
+        expected_names = [book['name'] for book in SHOP_BOOKS] + [
+            "Byte's World / Coding Unplugged",
+            'Byte Thinks / AI Unplugged',
+            'RoboBOX',
+            'Robotics kits',
+            'STEAM learning kits',
+            'Teacher resources',
+            'Mission cards and other learning resources',
+        ]
+        cards = html.split('<div class="build-card')[1:]
+        positions = [
+            next(index for index, card in enumerate(cards) if escape(name) in card)
+            for name in expected_names
+        ]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_shop_meta_descriptions_end_with_the_enquiry_sentence(self):
+        response = self.client.get(reverse('shop'))
+        html = response.content.decode()
+        description = re.search(r'<meta name="description" content="([^"]*)">', html)
+        og_description = re.search(r'<meta property="og:description" content="([^"]*)">', html)
+        self.assertIsNotNone(description)
+        self.assertIsNotNone(og_description)
+        self.assertTrue(description.group(1).endswith('Send an enquiry to order.'))
+        self.assertTrue(og_description.group(1).endswith('Send an enquiry to order.'))
+
+    def test_shop_keeps_the_existing_online_ordering_sentence(self):
+        self.assertContains(
+            self.client.get(reverse('shop')),
+            'Online ordering is not open yet. For now, send us a message and we will help you.',
+        )
 
     def test_toy_storybook_does_not_show_an_age(self):
         response = self.client.get(
