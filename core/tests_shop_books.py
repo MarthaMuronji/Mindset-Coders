@@ -43,7 +43,7 @@ class ShopBooksTests(SimpleTestCase):
                 self.assertContains(shop, 'UGX {:,}'.format(book['price']))
         self.assertNotContains(shop, 'discount', status_code=200)
 
-    def test_christmas_offer_appears_only_for_the_science_book(self):
+    def test_christmas_offer_appears_on_all_books(self):
         shop = self.client.get(reverse('shop')).content.decode()
         pages = {
             book['slug']: self.client.get(
@@ -51,12 +51,16 @@ class ShopBooksTests(SimpleTestCase):
             ).content.decode()
             for book in SHOP_BOOKS
         }
-        self.assertEqual(shop.count('Christmas offer'), 1)
-        self.assertIn('Christmas offer', book_tile_html(shop, 'science-experiments-for-kids'))
-        self.assertEqual(pages['science-experiments-for-kids'].count('Christmas offer'), 1)
-        for slug, page in pages.items():
-            if slug != 'science-experiments-for-kids':
-                self.assertNotIn('Christmas offer', page)
+        self.assertEqual(shop.count('Christmas offer'), len(SHOP_BOOKS))
+        for book in SHOP_BOOKS:
+            with self.subTest(slug=book['slug']):
+                tile = book_tile_html(shop, book['slug'])
+                page = pages[book['slug']]
+                self.assertEqual(tile.count('Christmas offer'), 1)
+                self.assertEqual(page.count('Christmas offer'), 1)
+                for content in (tile, page):
+                    self.assertIn('<del>UGX {:,}</del>'.format(book['previous_price']), content)
+                    self.assertIn('<strong>UGX {:,}</strong>'.format(book['price']), content)
 
     def test_book_page_copy_has_no_dash_characters_or_stem(self):
         pages = [self.client.get(reverse('shop')).content.decode()]
