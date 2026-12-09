@@ -8,6 +8,7 @@ from urllib.parse import quote, urlencode
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.contrib.staticfiles import finders
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView
@@ -826,6 +827,161 @@ def steam_experience(request):
 
 
 # Shop page products: adding one entry here adds one product tile on the page.
+SHOP_BOOKS = [
+    {
+        'slug': 'science-experiments-for-kids',
+        'name': '50 Fun Science Experiments for Kids',
+        'tagline': 'Little Scientists. Big Discoveries. Endless Curiosity.',
+        'ages': '6 to 16 years',
+        'price': 35000,
+        'previous_price': 45000,
+        'image_width': 900,
+        'image_height': 600,
+        'tag': 'Christmas offer',
+        'intro': 'Turn everyday moments into exciting scientific discoveries! Designed for curious young minds aged 6 to 16 years, this book introduces children to the fascinating world of science through 50 fun, hands-on experiments using everyday, easily accessible materials. From exploring chemical reactions to discovering how things move, children are encouraged to ask questions, make predictions, experiment and understand the science behind everyday phenomena, beyond the classroom.',
+        'sections': [
+            {'heading': "What's inside", 'items': [
+                '50 engaging, hands-on science experiments.',
+                'Three progressive difficulty levels.',
+                'Easy-to-follow, step-by-step activities.',
+                'Experiments using affordable, everyday materials.',
+                'Opportunities for independent and collaborative learning.',
+                'Exciting challenges that encourage curiosity and exploration.',
+            ]},
+            {'heading': 'Skills your child will develop', 'items': [
+                'Critical thinking and problem-solving.', 'Creativity and innovation.',
+                'Scientific reasoning and observation.', 'Confidence and independent learning.',
+                'Curiosity and investigative skills.',
+            ]},
+            {'heading': 'Perfect for', 'items': [
+                'Children aged 6 to 16 years.',
+                'Parents looking for meaningful screen-free activities.',
+                'Holiday learning and family bonding.',
+                'Teachers, schools and homeschooling families.',
+                'Science and STEAM clubs.',
+            ]},
+        ],
+        'closing': "Developed by Mindset Coders, this book supports our Discover, Build and Innovate (DBI) learning pathway, empowering children to become active explorers, creative thinkers and confident innovators. Adult supervision is recommended where necessary. You don't need an expensive science laboratory to raise a curious scientist. Sometimes, the greatest discoveries begin right at home. Discover. Build. Innovate. Unlocking Potential with Mindset Coders.",
+    },
+    {
+        'slug': 'critical-thinking-for-kids',
+        'name': 'Critical Thinking for Kids: Adventures with Kato and Zuri',
+        'tagline': "Don't just teach children what to think. Teach them how to think.",
+        'ages': '8 to 12 years',
+        'price': 25000,
+        'previous_price': 35000,
+        'image_width': 900,
+        'image_height': 900,
+        'intro': 'In a world where information is everywhere, the ability to think independently, ask meaningful questions and solve problems is more important than ever. Designed for children aged 8 to 12 years, this engaging activity workbook takes young learners on an exciting adventure with Kato, Zuri and Byte, their friendly robot learning companion. Through relatable scenarios, fun puzzles and real-world challenges, children learn to explore different perspectives, make informed decisions and develop creative solutions.',
+        'sections': [
+            {'heading': "What's inside", 'items': [
+                '40 fun activities and brain challenges.', 'Logic puzzles and problem-solving games.',
+                'Relatable, locally contextualised scenarios.', 'Hands-on activities and creative projects.',
+                'Reflection exercises and mini challenges.',
+                'Engaging characters that make learning enjoyable.',
+            ]},
+            {'heading': 'Skills your child will develop', 'items': [
+                'Critical and logical thinking.', 'Creative problem-solving.', 'Decision-making.',
+                'Observation and analytical skills.', 'Independent thinking.',
+                'Confidence, curiosity and perseverance.',
+            ]},
+            {'heading': 'Perfect for', 'items': [
+                'Children aged 8 to 12 years.', 'Meaningful screen-free learning.',
+                'Holiday and after-school activities.',
+                'Parents seeking enrichment beyond the school curriculum.',
+                'Teachers, schools and homeschooling families.',
+            ]},
+            {'heading': 'Product details', 'items': [
+                'Format: Physical activity workbook.', 'Size: A5.', 'Binding: Staple-bound.',
+                'Learning pathway: Discover, DBI Curriculum.', 'Publisher: Mindset Coders.',
+            ]},
+        ],
+        'closing': 'Part of the Mindset Coders Discover, Build and Innovate (DBI) curriculum, this workbook lays the foundation for essential competencies that children need to thrive in an ever-changing world. Because the future belongs not just to children who know the answers, but to those who know how to ask better questions. Unlocking Potential with Mindset Coders.',
+    },
+    {
+        'slug': 'ai-and-machine-learning-for-kids',
+        'name': 'Artificial Intelligence & Machine Learning for Kids',
+        'tagline': "Today's curious learners. Tomorrow's technology creators.",
+        'ages': '7 to 12 years',
+        'price': 35000,
+        'previous_price': 45000,
+        'image_width': 900,
+        'image_height': 900,
+        'intro': 'Artificial Intelligence is transforming the world our children are growing up in. But how can we help them understand AI beyond simply using it? Designed for children aged 7 to 12 years, this practical and engaging workbook introduces young learners to the exciting world of Artificial Intelligence and Machine Learning through relatable stories, interactive activities and real-world examples. Join Kato, Zuri and Byte on a learning adventure that makes complex technology concepts simple, accessible and fun, with examples that reflect the everyday experiences of African children.',
+        'sections': [
+            {'heading': 'What will your child learn', 'items': [
+                'Discover AI: Understand what artificial intelligence is and how it is used in everyday life.',
+                'Explore Data: Learn how machines use information to recognise patterns and make predictions.',
+                'Train a Model: Discover how machines learn from examples.',
+                'Be Fair and Safe: Explore responsible AI use, fairness, bias and digital safety.',
+                'Invent with AI: Imagine creative ways to use AI to solve real-world problems.',
+            ]},
+            {'heading': 'Skills your child will develop', 'items': [
+                'Foundational AI literacy.', 'Computational and logical thinking.',
+                'Critical thinking and problem-solving.', 'Data literacy and pattern recognition.',
+                'Creativity and innovation.', 'Responsible use of technology.',
+            ]},
+            {'heading': 'Perfect for', 'items': [
+                'Children aged 7 to 12 years.',
+                'Beginners with no prior AI or coding experience.',
+                'Parents looking to introduce future-ready skills at home.',
+                'Schools, teachers and homeschooling families.',
+                'Coding, robotics and STEAM clubs.', 'Holiday and after-school learning.',
+            ]},
+            {'heading': 'Product details', 'items': [
+                'Format: Physical activity workbook.',
+                'Series: MC Academy, Adventures with Kato, Zuri & Byte.',
+                'Level: Beginner.', 'Learning pathway: Discover Stage, DBI Curriculum.',
+                'Publisher: Mindset Coders.', 'Language: English.',
+            ]},
+        ],
+        'closing': "Developed with African learners in mind, this workbook makes AI education approachable, relevant and meaningful. Let's raise a generation that doesn't just consume technology but understands it, questions it and creates with it. Discover. Build. Innovate. Unlocking Potential with Mindset Coders.",
+    },
+    {
+        'slug': 'zuri-and-the-toy-that-wouldnt-move',
+        'name': "Zuri and the Toy That Wouldn't Move",
+        'series': 'Little Minds, Big Ideas, Book 01',
+        'tagline': 'Every great innovator begins with a little curiosity.',
+        'price': 20000,
+        'previous_price': 25000,
+        'image_width': 900,
+        'image_height': 900,
+        'intro': "What happens when Zuri's favourite toy car, Zoom, suddenly stops moving? Instead of giving up, Zuri decides to investigate. Together with Kato, she explores, asks questions, tries different ideas and discovers the importance of perseverance and creative problem-solving. Beautifully illustrated with relatable African characters, this delightful children's storybook introduces young readers to foundational STEAM concepts and essential life skills through the magic of storytelling.",
+        'sections': [
+            {'heading': 'What makes this book special', 'items': [
+                'Beautiful, full-colour illustrations.',
+                'Relatable African characters and everyday experiences.',
+                'An engaging introduction to problem-solving and engineering thinking.',
+                'Simple, child-friendly language.',
+                'Meaningful lessons about curiosity, resilience and trying again.',
+                'Opportunities for conversations between children, parents and educators.',
+            ]},
+            {'heading': 'Skills and values it nurtures', 'items': [
+                'Curiosity and exploration.', 'Critical thinking.', 'Creative problem-solving.',
+                'Observation and investigative skills.', 'Patience and perseverance.',
+                'Confidence and a growth mindset.', 'Reading and comprehension.',
+            ]},
+            {'heading': 'Perfect for', 'items': [
+                'Young readers and curious little minds.', 'Bedtime stories and family reading time.',
+                'Early childhood and primary school classrooms.',
+                'Parents introducing STEAM through storytelling.',
+                "School libraries and children's book collections.",
+                'Meaningful birthday and holiday gifts.',
+            ]},
+            {'heading': 'About the series', 'items': [], 'paragraph': 'Little Minds, Big Ideas is a children\'s storybook series by Mindset Coders, designed to nurture curiosity, creativity and an innovative mindset from an early age. Through relatable adventures, everyday challenges and lovable characters, the series helps children discover that they, too, can be thinkers, problem-solvers and innovators.'},
+            {'heading': 'Product details', 'items': [
+                'Format: Illustrated physical storybook.', 'Series: Little Minds, Big Ideas.',
+                'Edition: Book 01.', 'Language: English.',
+                'Learning framework: DBI Curriculum, Discover, Build and Innovate.',
+                'Publisher: Mindset Coders.',
+            ]},
+        ],
+        'closing': 'Sometimes, a broken toy is not the end of play. It\'s the beginning of a brilliant idea. Give your child a story that inspires them to think, explore and never stop trying. Big Ideas Start Here.',
+    },
+]
+
+SHOP_BOOKS_BY_SLUG = {book['slug']: book for book in SHOP_BOOKS}
+
 PRODUCTS = [
     {'name': "Byte's World / Coding Unplugged"},
     {'name': 'Byte Thinks / AI Unplugged'},
@@ -834,10 +990,33 @@ PRODUCTS = [
     {'name': 'STEAM learning kits'},
     {'name': 'Teacher resources'},
     {'name': 'Mission cards and other learning resources'},
+    *[{
+        **book,
+        'is_book': True,
+        'display_price': '{:,}'.format(book['price']),
+    } for book in SHOP_BOOKS],
 ]
 
 def shop(request):
-    return render(request, 'shop.html', {'products': PRODUCTS})
+    products = [dict(product) for product in PRODUCTS]
+    for product in products:
+        if product.get('is_book'):
+            product['image_path'] = 'images/{}.jpg'.format(product['slug'])
+            product['image_exists'] = finders.find(product['image_path']) is not None
+    return render(request, 'shop.html', {'products': products})
+
+
+def shop_product_detail(request, slug):
+    book = SHOP_BOOKS_BY_SLUG.get(slug)
+    if book is None:
+        raise Http404
+    product = dict(book)
+    product['image_path'] = 'images/{}.jpg'.format(product['slug'])
+    product['image_exists'] = finders.find(product['image_path']) is not None
+    return render(request, 'shop_product_detail.html', {
+        'product': product,
+        'display_price': '{:,}'.format(book['price']),
+    })
 
 def impact(request):
     """The impact page, with approved stories grouped by category."""
