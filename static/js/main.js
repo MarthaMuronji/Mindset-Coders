@@ -1,4 +1,29 @@
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
+    'use strict';
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const supportsIntersectionObserver = typeof window.IntersectionObserver === 'function';
+    const root = document.documentElement;
+    let revealObserver = null;
+
+    function revealElement(el) {
+        el.classList.add('is-visible');
+        if (revealObserver) revealObserver.unobserve(el);
+    }
+
+    function revealEverything() {
+        root.classList.remove('reveal-active');
+        document.querySelectorAll('.reveal').forEach(revealElement);
+    }
+
+    window.addEventListener('error', revealEverything);
+    window.addEventListener('unhandledrejection', revealEverything);
+
+    if (!prefersReducedMotion && supportsIntersectionObserver) {
+        root.classList.add('reveal-active');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
     const navCollapse = document.querySelector('.nav-collapse');
     if (navCollapse) {
         navCollapse.querySelectorAll('a').forEach(function (link) {
@@ -8,27 +33,84 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     const revealEls = document.querySelectorAll('.reveal');
 
     if (prefersReducedMotion) {
-        revealEls.forEach(function (el) {
-            el.classList.add('is-visible');
-        });
+        revealEls.forEach(revealElement);
+    } else if (!supportsIntersectionObserver) {
+        revealEls.forEach(revealElement);
     } else {
-        const revealObserver = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    revealObserver.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.15 });
+        try {
+            revealObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) revealElement(entry.target);
+                });
+            }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
 
-        revealEls.forEach(function (el) {
-            revealObserver.observe(el);
-        });
+            revealEls.forEach(function (el) {
+                revealObserver.observe(el);
+            });
+
+            function revealHashTarget(hash) {
+                if (!hash || hash === '#') return;
+                let target;
+                try {
+                    target = document.getElementById(decodeURIComponent(hash.slice(1)));
+                } catch (error) {
+                    return;
+                }
+                if (!target) return;
+
+                let ancestor = target;
+                while (ancestor && ancestor !== document.body) {
+                    if (ancestor.matches('.reveal')) revealElement(ancestor);
+                    ancestor = ancestor.parentElement;
+                }
+                target.querySelectorAll('.reveal').forEach(revealElement);
+            }
+
+            function handleAnchorClick(event) {
+                const anchor = event.target.closest && event.target.closest('a[href]');
+                if (!anchor) return;
+                const url = new URL(anchor.href, window.location.href);
+                if (
+                    url.origin === window.location.origin &&
+                    url.pathname === window.location.pathname &&
+                    url.search === window.location.search
+                ) {
+                    revealHashTarget(url.hash);
+                }
+            }
+
+            document.addEventListener('click', handleAnchorClick, true);
+            window.addEventListener('hashchange', function () {
+                revealHashTarget(window.location.hash);
+            });
+            revealHashTarget(window.location.hash);
+
+            function revealVisibleElementsAfterLoad() {
+                window.setTimeout(function () {
+                    revealEls.forEach(function (el) {
+                        if (el.classList.contains('is-visible')) return;
+                        const rect = el.getBoundingClientRect();
+                        if (
+                            rect.bottom > 0 && rect.top < window.innerHeight &&
+                            rect.right > 0 && rect.left < window.innerWidth
+                        ) {
+                            revealElement(el);
+                        }
+                    });
+                }, 1500);
+            }
+
+            if (document.readyState === 'complete') {
+                revealVisibleElementsAfterLoad();
+            } else {
+                window.addEventListener('load', revealVisibleElementsAfterLoad, { once: true });
+            }
+        } catch (error) {
+            revealEverything();
+        }
     }
 
     const counters = document.querySelectorAll('.stat-number[data-count]');
@@ -76,4 +158,5 @@ document.addEventListener('DOMContentLoaded', function () {
         requestAnimationFrame(step);
     }
 
-});
+    });
+}());
