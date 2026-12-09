@@ -28,22 +28,17 @@ class ShopBooksTests(SimpleTestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, escape(book['name']))
 
-    def test_book_prices_are_integers_and_only_current_prices_are_shown(self):
+    def test_book_prices_are_integers_and_all_stored_prices_are_shown(self):
         shop = self.client.get(reverse('shop'))
         for book in SHOP_BOOKS:
             with self.subTest(slug=book['slug']):
                 self.assertIsInstance(book['price'], int)
                 self.assertIsInstance(book['previous_price'], int)
+                self.assertTrue(book.get('show_previous_price'))
                 response = self.client.get(
                     reverse('shop_product_detail', kwargs={'slug': book['slug']})
                 )
                 self.assertContains(response, 'UGX {:,}'.format(book['price']))
-                self.assertEqual(
-                    book.get('show_previous_price', False),
-                    book['slug'] == 'science-experiments-for-kids',
-                )
-                if not book.get('show_previous_price'):
-                    self.assertNotContains(response, 'UGX {:,}'.format(book['previous_price']))
                 self.assertNotContains(response, 'discount', status_code=200)
                 self.assertContains(shop, 'UGX {:,}'.format(book['price']))
         self.assertNotContains(shop, 'discount', status_code=200)
@@ -57,6 +52,7 @@ class ShopBooksTests(SimpleTestCase):
             for book in SHOP_BOOKS
         }
         self.assertEqual(shop.count('Christmas offer'), 1)
+        self.assertIn('Christmas offer', book_tile_html(shop, 'science-experiments-for-kids'))
         self.assertEqual(pages['science-experiments-for-kids'].count('Christmas offer'), 1)
         for slug, page in pages.items():
             if slug != 'science-experiments-for-kids':
@@ -92,37 +88,31 @@ class ShopBooksTests(SimpleTestCase):
             for term in ('stock', 'delivery', 'ordering', 'payment'):
                 self.assertNotIn(term, plain_text)
 
-    def test_science_book_shows_previous_and_current_price_with_accessible_text(self):
-        previous = 'UGX 45,000'
-        current = 'UGX 35,000'
-        accessible_text = 'Was UGX 45,000, now UGX 35,000'
-        shop_html = self.client.get(reverse('shop')).content.decode()
-        science_tile = book_tile_html(shop_html, 'science-experiments-for-kids')
-        science_page = self.client.get(
-            reverse(
-                'shop_product_detail',
-                kwargs={'slug': 'science-experiments-for-kids'},
-            )
-        ).content.decode()
-        for content in (science_tile, science_page):
-            with self.subTest(content=content[:60]):
-                self.assertIn('<del>{}</del>'.format(previous), content)
-                self.assertIn('<strong>{}</strong>'.format(current), content)
-                self.assertIn(accessible_text, content)
-
-    def test_other_books_do_not_show_a_previous_price(self):
+    def test_all_books_show_previous_and_current_prices_with_accessible_text(self):
+        expected_prices = {
+            'science-experiments-for-kids': (45000, 35000),
+            'critical-thinking-for-kids': (35000, 25000),
+            'ai-and-machine-learning-for-kids': (45000, 35000),
+            'zuri-and-the-toy-that-wouldnt-move': (25000, 20000),
+        }
         shop_html = self.client.get(reverse('shop')).content.decode()
         for book in SHOP_BOOKS:
-            if book['slug'] == 'science-experiments-for-kids':
-                continue
             tile = book_tile_html(shop_html, book['slug'])
             page = self.client.get(
                 reverse('shop_product_detail', kwargs={'slug': book['slug']})
             ).content.decode()
             previous = 'UGX {:,}'.format(book['previous_price'])
-            with self.subTest(slug=book['slug']):
-                self.assertNotIn(previous, tile)
-                self.assertNotIn(previous, page)
+            current = 'UGX {:,}'.format(book['price'])
+            accessible_text = 'Was {}, now {}'.format(previous, current)
+            self.assertEqual(
+                (book['previous_price'], book['price']),
+                expected_prices[book['slug']],
+            )
+            for content in (tile, page):
+                with self.subTest(slug=book['slug'], content=content[:60]):
+                    self.assertIn('<del>{}</del>'.format(previous), content)
+                    self.assertIn('<strong>{}</strong>'.format(current), content)
+                    self.assertIn(accessible_text, content)
 
     def test_books_appear_before_existing_products_in_requested_order(self):
         response = self.client.get(reverse('shop'))
