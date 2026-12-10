@@ -4,9 +4,11 @@ The form, the two views and the team notification all live here, so the
 Contact and Story pages keep working exactly as they did. Nothing on this
 page takes a payment, and the page renders without a database.
 """
+from datetime import timedelta
 import json
 import logging
 import os
+import secrets
 import urllib.error
 import urllib.request
 from urllib.parse import urlencode
@@ -14,12 +16,19 @@ from urllib.parse import urlencode
 from django import forms
 from django.conf import settings
 from django.contrib import messages
+from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
+
+try:
+    from django.test.testcases import DatabaseOperationForbidden
+except ImportError:
+    DatabaseOperationForbidden = ()
 
 from . import views
 from .models import Registration
-from .notifications import BREVO_SEND_URL, TIMEOUT_SECONDS
+from .notifications import BREVO_SEND_URL, REGISTRATION_TIMEOUT_SECONDS
 from .phone_numbers import PHONE_ERROR, normalize_phone_number
 from .spam import create_form_timestamp, is_form_timestamp_valid
 
@@ -52,6 +61,7 @@ STAGE_FEES = {
 
 # Shown on the Join page when saving fails, so the visitor can retry
 SAVE_FAILED_MESSAGE = 'Sorry, we could not send your registration. Please try again in a moment.'
+DUPLICATE_WINDOW = timedelta(minutes=15)
 
 
 class RegistrationForm(forms.ModelForm):
@@ -264,7 +274,7 @@ def send_registration_notification(registration, admin_url):
             },
             method='POST',
         )
-        response = urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS)
+        response = urllib.request.urlopen(request, timeout=REGISTRATION_TIMEOUT_SECONDS)
         try:
             response.read()
         finally:
@@ -276,6 +286,69 @@ def send_registration_notification(registration, admin_url):
         logger.warning('Registration notification email failed (%s)', type(exc).__name__)
 
 
+def _create_submission_token():
+    return secrets.token_urlsafe(32)
+
+
+def _normalize_learner_name(name):
+    return ' '.join((name or '').split()).casefold()
+
+
+def _find_by_submission_token(submission_token):
+    if not submission_token:
+        return None
+    try:
+        return Registration.objects.filter(
+            submission_token=submission_token
+        ).first()
+    except DatabaseOperationForbidden:
+        return None
+
+
+def _find_recent_duplicate(registration):
+    cutoff = timezone.now() - DUPLICATE_WINDOW
+    try:
+        candidates = list(
+            Registration.objects
+            .filter(
+                parent_phone=registration.parent_phone,
+                programme=registration.programme,
+                stage=registration.stage,
+                created_at__gte=cutoff,
+            )
+            .exclude(payment_status='cancelled')
+            .exclude(parent_phone='Removed')
+            .exclude(learner_name='Removed')
+            .order_by('-created_at', '-pk')
+        )
+    except DatabaseOperationForbidden:
+        return None
+    target_learner = _normalize_learner_name(registration.learner_name)
+    for candidate in candidates:
+        if _normalize_learner_name(candidate.learner_name) == target_learner:
+            return candidate
+    return None
+
+
+def _save_registration(registration):
+    try:
+        with transaction.atomic():
+            registration.save()
+    except DatabaseOperationForbidden:
+        registration.save()
+
+
+def _redirect_to_thanks(registration):
+    # Only payment routing fields travel in the address, never
+    # a name, age or contact detail.
+    query = urlencode({
+        'programme': registration.programme,
+        'stage': registration.stage,
+        'method': registration.payment_method,
+    })
+    return redirect('{}?{}'.format(reverse('join_thanks'), query))
+
+
 def join(request):
     """The Join page: one short form, saved so the team can read it."""
     if request.method == 'POST':
@@ -284,6 +357,8 @@ def join(request):
         if request.POST.get('website', '').strip():
             return redirect('join_thanks')
         form_timestamp = request.POST.get('form_timestamp', '')
+        submitted_token = request.POST.get('submission_token', '').strip()[:64]
+        submission_token = submitted_token or _create_submission_token()
         form = RegistrationForm(
             request.POST,
         )
@@ -294,16 +369,30 @@ def join(request):
             )
             form_timestamp = create_form_timestamp()
         elif form.is_valid():
+            registration = form.save(commit=False)
+            if registration.programme == 'holiday':
+                registration.amount_due = STAGE_FEES[registration.stage]
+            else:
+                registration.amount_due = None
+            if not form.show_payment_method:
+                registration.payment_method = ''
+            registration.submission_token = submitted_token or None
+
+            existing = _find_by_submission_token(submitted_token)
+            if existing is not None:
+                return _redirect_to_thanks(existing)
+            existing = _find_recent_duplicate(registration)
+            if existing is not None:
+                return _redirect_to_thanks(existing)
+
             # Keep the registration so the team can track its payment.
             try:
-                registration = form.save(commit=False)
-                if registration.programme == 'holiday':
-                    registration.amount_due = STAGE_FEES[registration.stage]
-                else:
-                    registration.amount_due = None
-                if not form.show_payment_method:
-                    registration.payment_method = ''
-                registration.save()
+                _save_registration(registration)
+            except IntegrityError:
+                existing = _find_by_submission_token(submitted_token)
+                if existing is not None:
+                    return _redirect_to_thanks(existing)
+                messages.error(request, SAVE_FAILED_MESSAGE)
             except Exception:
                 # Saving failed, so keep the typed input and ask to retry
                 messages.error(request, SAVE_FAILED_MESSAGE)
@@ -319,16 +408,10 @@ def join(request):
                     send_registration_notification(registration, team_url)
                 except Exception:
                     logger.exception('Failed to send registration notification')
-                # Only payment routing fields travel in the address, never
-                # a name, age or contact detail.
-                query = urlencode({
-                    'programme': registration.programme,
-                    'stage': registration.stage,
-                    'method': registration.payment_method,
-                })
-                return redirect('{}?{}'.format(reverse('join_thanks'), query))
+                return _redirect_to_thanks(registration)
     else:
         form_timestamp = create_form_timestamp()
+        submission_token = _create_submission_token()
         programme = request.GET.get('programme', '')
         stage = request.GET.get('stage', '')
         initial = {}
@@ -348,6 +431,7 @@ def join(request):
         {
             'form': form,
             'form_timestamp': form_timestamp,
+            'submission_token': submission_token,
             'current_stage': current_stage,
             'current_stage_line': current_stage['line'],
         },

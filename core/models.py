@@ -194,6 +194,13 @@ class Registration(models.Model):
     consent = models.BooleanField()
     created_at = models.DateTimeField(auto_now_add=True)
     handled = models.BooleanField(default=False)
+    submission_token = models.CharField(
+        max_length=64,
+        null=True,
+        blank=True,
+        unique=True,
+        db_index=True,
+    )
 
     def get_payment_method_display(self):
         return dict(self.PAYMENT_METHOD_DISPLAY_CHOICES).get(

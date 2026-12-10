@@ -26,6 +26,7 @@
         <form method="post" novalidate>
             {% csrf_token %}
             <input type="hidden" name="form_timestamp" value="{{ form_timestamp }}">
+            <input type="hidden" name="submission_token" value="{{ submission_token }}">
             {{ form.non_field_errors }}
             <div class="form-group">
                 <label for="{{ form.parent_name.id_for_label }}">{{ form.parent_name.label }}</label>
@@ -121,6 +122,43 @@
             })();
         </script>
         {% endif %}
+        <script>
+            (function () {
+                var form = document.querySelector('.contact-form-wrap form');
+                if (!form) return;
+                var submitButton = form.querySelector('button[type="submit"]');
+                if (!submitButton) return;
+                var defaultLabel = submitButton.textContent;
+                var isSubmitting = false;
+
+                function resetButton() {
+                    isSubmitting = false;
+                    submitButton.disabled = false;
+                    submitButton.textContent = defaultLabel;
+                    submitButton.removeAttribute('aria-busy');
+                }
+
+                form.addEventListener('submit', function (event) {
+                    if (isSubmitting) {
+                        event.preventDefault();
+                        return;
+                    }
+                    if (!form.noValidate && typeof form.checkValidity === 'function' && !form.checkValidity()) {
+                        return;
+                    }
+                    isSubmitting = true;
+                    submitButton.disabled = true;
+                    submitButton.textContent = 'Sending...';
+                    submitButton.setAttribute('aria-busy', 'true');
+                });
+
+                window.addEventListener('pageshow', function (event) {
+                    if (event.persisted) {
+                        resetButton();
+                    }
+                });
+            })();
+        </script>
         <p class="story-share-note">Read how we handle your information on our <a href="{% url 'privacy' %}">privacy page</a>.</p>
     </div>
 </section>
