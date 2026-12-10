@@ -218,3 +218,34 @@ class ShopBooksTests(SimpleTestCase):
                 )
                 self.assertContains(detail, event_attributes)
 
+    def test_book_tiles_have_view_details_links_and_older_tiles_do_not(self):
+        shop_html = self.client.get(reverse('shop')).content.decode()
+        cards = shop_html.split('<div class="build-card')[1:]
+        for book in SHOP_BOOKS:
+            tile = book_tile_html(shop_html, book['slug'])
+            href = reverse('shop_product_detail', kwargs={'slug': book['slug']})
+            expected_link = (
+                '<a href="{}" class="btn btn-outline btn-sm" '
+                'data-umami-event="view-book" data-umami-event-from="shop" '
+                'data-umami-event-product="{}">View details</a>'
+            ).format(href, escape(book['name']))
+            with self.subTest(slug=book['slug']):
+                self.assertIn(expected_link, tile)
+
+        older_names = (
+            "Byte's World / Coding Unplugged",
+            'Byte Thinks / AI Unplugged',
+            'RoboBOX',
+            'Robotics kits',
+            'STEAM learning kits',
+            'Teacher resources',
+            'Mission cards and other learning resources',
+        )
+        older_cards = [
+            next(card for card in cards if escape(name) in card)
+            for name in older_names
+        ]
+        for card in older_cards:
+            self.assertNotIn('View details', card)
+            self.assertNotIn('data-umami-event="view-book"', card)
+

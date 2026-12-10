@@ -2453,6 +2453,17 @@ a.build-card:focus-visible {
     text-decoration-color: var(--green-dark);
 }
 
+.shop-book-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.shop-book-actions .btn-sm {
+    margin-top: 0;
+}
+
 .shop-book-hero {
     width: min(calc(100% - 48px), 700px);
     margin-right: auto;
