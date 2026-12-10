@@ -1,3 +1,6 @@
+from pathlib import Path
+import re
+
 from django.test import SimpleTestCase, override_settings
 
 from .sitemaps import StaticViewSitemap
@@ -98,6 +101,33 @@ class PrivacySiteTests(SimpleTestCase):
 
 
 class HeaderAndSocialSiteTests(SimpleTestCase):
+    def test_home_innovators_card_layout_tracks_rendered_card_count(self):
+        response = self.client.get('/')
+        stylesheet = (
+            Path(__file__).resolve().parents[1] / 'static' / 'css' / 'style.css'
+        ).read_text(encoding='utf-8')
+        grid_rules = re.findall(
+            r'(?m)^\.home-duo-grid\s*\{([^}]*)\}',
+            stylesheet,
+        )
+
+        self.assertContains(response, 'Where young ideas meet opportunity')
+        self.assertContains(response, 'class="home-duo-grid"')
+        self.assertNotContains(response, 'Prepare for university, from here')
+        self.assertFalse(
+            any('repeat(2, 1fr)' in rule for rule in grid_rules),
+        )
+        self.assertTrue(
+            any(
+                'repeat(auto-fit, minmax(min(100%, 360px), 1fr))' in rule
+                for rule in grid_rules
+            ),
+        )
+        self.assertIn(
+            '.home-duo-grid:not(:has(> .home-duo-card:nth-child(2))) > .home-duo-card',
+            stylesheet,
+        )
+
     def test_header_has_no_login_and_keeps_m_pass(self):
         response = self.client.get('/')
 

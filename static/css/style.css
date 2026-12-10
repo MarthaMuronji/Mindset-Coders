@@ -1597,9 +1597,30 @@ section h2 {
 
 .home-duo-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
     gap: 24px;
     align-items: stretch;
+}
+
+.home-duo-grid:not(:has(> .home-duo-card:nth-child(2))) > .home-duo-card {
+    flex-direction: row;
+}
+
+.home-duo-grid:not(:has(> .home-duo-card:nth-child(2))) > .home-duo-card > .img-slot {
+    flex: 0 0 50%;
+    width: 50%;
+    aspect-ratio: auto;
+    border-radius: 14px 0 0 14px;
+}
+
+.home-duo-grid:not(:has(> .home-duo-card:nth-child(2))) > .home-duo-card > .home-duo-card-body {
+    width: 50%;
+    justify-content: center;
+    padding: 32px;
+}
+
+.home-duo-grid:not(:has(> .home-duo-card:nth-child(2))) > .home-duo-card > .home-duo-card-body p {
+    flex: 0 1 auto;
 }
 
 .home-duo-card {
@@ -2143,6 +2164,27 @@ section h2 {
     .home-global.wro-spotlight,
     .home-build .build-cards-grid {
         grid-template-columns: 1fr;
+    }
+
+    .home-duo-grid:not(:has(> .home-duo-card:nth-child(2))) > .home-duo-card {
+        flex-direction: column;
+    }
+
+    .home-duo-grid:not(:has(> .home-duo-card:nth-child(2))) > .home-duo-card > .img-slot {
+        flex: 0 0 auto;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border-radius: 14px 14px 0 0;
+    }
+
+    .home-duo-grid:not(:has(> .home-duo-card:nth-child(2))) > .home-duo-card > .home-duo-card-body {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 28px 24px;
+    }
+
+    .home-duo-grid:not(:has(> .home-duo-card:nth-child(2))) > .home-duo-card > .home-duo-card-body p {
+        flex: 1;
     }
 }
 
