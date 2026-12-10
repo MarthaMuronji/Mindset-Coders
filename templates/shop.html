@@ -43,7 +43,10 @@
                 {% if product.show_previous_price %}<del>UGX {{ product.display_previous_price }}</del><span class="shop-book-sr-only">Was UGX {{ product.display_previous_price }}, now UGX {{ product.display_price }}</span>{% endif %}
                 <strong>UGX {{ product.display_price }}</strong>
             </p>
-            <a href="{% url 'contact' %}?topic=products" class="btn btn-green btn-sm" data-umami-event="contact-products" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Ask about this</a>
+            <div class="shop-book-actions">
+                <a href="{% url 'shop_product_detail' product.slug %}" class="btn btn-outline btn-sm" data-umami-event="view-book" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">View details</a>
+                <a href="{% url 'contact' %}?topic=products" class="btn btn-green btn-sm" data-umami-event="contact-products" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Ask about this</a>
+            </div>
             {% else %}
             <div class="logo-placeholder">Photo coming soon</div>
             <h3>{{ product.name }}</h3>
