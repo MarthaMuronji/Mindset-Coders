@@ -107,6 +107,44 @@ class JoinPageTests(SimpleTestCase):
         # The privacy line points at the privacy page
         self.assertContains(response, 'href="/privacy/"')
 
+    def test_submission_token_is_rendered_and_differs_on_each_get(self):
+        first = self.client.get('/join/')
+        second = self.client.get('/join/')
+        first_token = first.context['submission_token']
+        second_token = second.context['submission_token']
+        self.assertTrue(first_token)
+        self.assertTrue(second_token)
+        self.assertNotEqual(first_token, second_token)
+        self.assertContains(
+            first,
+            '<input type="hidden" name="submission_token" value="{}">'.format(first_token),
+        )
+
+    def test_validation_error_keeps_the_same_submission_token(self):
+        page = self.client.get('/join/?programme=holiday')
+        token = page.context['submission_token']
+        data = dict(VALID_POST, submission_token=token)
+        data.pop('consent')
+        with mock.patch.object(Registration, 'save') as save_mock:
+            response = self.client.post('/join/', data)
+        save_mock.assert_not_called()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['submission_token'], token)
+        self.assertContains(
+            response,
+            '<input type="hidden" name="submission_token" value="{}">'.format(token),
+        )
+
+    def test_join_html_contains_button_protection_script(self):
+        response = self.client.get('/join/')
+        self.assertContains(response, 'name="submission_token"')
+        self.assertContains(response, "addEventListener('submit'")
+        self.assertContains(response, "submitButton.textContent = 'Sending...'")
+        self.assertContains(response, "submitButton.setAttribute('aria-busy', 'true')")
+        self.assertContains(response, "addEventListener('pageshow'")
+        self.assertContains(response, 'event.persisted')
+        self.assertContains(response, 'form.checkValidity()')
+
     def test_labels_are_the_ones_asked_for(self):
         response = self.client.get('/join/')
         labels = response.context['form'].fields
@@ -509,6 +547,7 @@ class RegistrationNotificationTests(SimpleTestCase):
             with mock.patch('core.registration.urllib.request.urlopen') as send:
                 send_registration_notification(registration, team_url)
         self.assertEqual(send.call_count, 1)
+        self.assertEqual(send.call_args.kwargs['timeout'], 3)
         request = send.call_args.args[0]
         return json.loads(request.data.decode('utf-8'))
 

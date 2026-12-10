@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 BREVO_SEND_URL = 'https://api.brevo.com/v3/smtp/email'
 SUBJECT = 'New message from the Mindset Coders website'
 TIMEOUT_SECONDS = 8
+REGISTRATION_TIMEOUT_SECONDS = 3
 
 
 def _build_text(contact_message, team_url, review_url=None):
