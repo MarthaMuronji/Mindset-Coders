@@ -116,6 +116,41 @@ def get_current_stage(today=None):
     return {'state': 'ended', 'line': '', 'is_running': False, 'is_ended': True}
 
 
+# The Home hero slides live in one list so a photo can be swapped by name.
+# Each entry carries the static path, alt text, real pixel size and the
+# object position that keeps the subject in frame.
+HERO_SLIDES = [
+    {
+        'image': 'images/hero-photo.jpg',
+        'alt': 'A young learner at a laptop with a facilitator helping during a Scratch coding session',
+        'width': 900,
+        'height': 600,
+        'position': 'center',
+    },
+    {
+        'image': 'images/mindset-learn.jpg',
+        'alt': 'Learners working together at computers during a coding session, with a teacher helping',
+        'width': 900,
+        'height': 600,
+        'position': 'center',
+    },
+    {
+        'image': 'images/schools.jpg',
+        'alt': 'A schoolgirl in uniform standing beside a wooden robot with a solar panel',
+        'width': 900,
+        'height': 600,
+        'position': 'center 35%',
+    },
+    {
+        'image': 'images/global-wro.jpg',
+        'alt': 'A participant holding a photo frame next to the WRO Uganda mascot at the Uganda National Championship',
+        'width': 900,
+        'height': 600,
+        'position': 'center',
+    },
+]
+
+
 # Create your views here.
 def home(request):
     stage_info = get_current_stage()
@@ -126,6 +161,7 @@ def home(request):
             'steam_public': settings.STEAM_EXPERIENCE_PUBLIC,
             'steam_stage': stage_info,
             'current_stage_line': stage_info['line'],
+            'hero_slides': HERO_SLIDES,
         },
     )
 
