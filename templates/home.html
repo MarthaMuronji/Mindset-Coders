@@ -15,76 +15,169 @@
 </div>
 {% endif %}
 
-<section class="hero">
-    <div class="hero-content reveal">
-        <a href="https://www.wrouganda.org/" target="_blank" rel="noopener noreferrer" class="badge" data-umami-event="wro-uganda-link" data-umami-event-from="home">Uganda's official WRO affiliate</a>
-        <h1>We build <span class="hero-steam">STEAM</span> learning pathways</h1>
-        <p>We build the tools, resources and systems that enable STEAM education, from curiosity to creation.</p>
-        <div class="hero-actions">
-            <a href="{% url 'join' %}" class="btn btn-primary" data-umami-event="join-click" data-umami-event-from="home">Join</a>
-            <a href="{% url 'for_schools' %}" class="btn btn-outline">Bring STEAM to Your School</a>
+<section class="hero hero-slideshow" data-hero-slideshow role="region" aria-roledescription="carousel" aria-label="Mindset Coders learning moments">
+    <div class="hero-slides" aria-live="off">
+        {% for slide in hero_slides %}
+        <div class="hero-slide{% if forloop.first %} is-active{% endif %}" id="hero-slide-{{ forloop.counter0 }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ hero_slides|length }}" data-slide-index="{{ forloop.counter0 }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+            <img src="{% static slide.image %}" alt="{{ slide.alt }}" width="{{ slide.width }}" height="{{ slide.height }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %} style="object-position: {{ slide.position }}" onerror="this.remove()">
         </div>
+        {% endfor %}
     </div>
-
-    <div class="hero-visual reveal reveal-delay-1">
-        <div class="img-slot img-slot--hero hero-visual-slot">
-            <img src="{% static 'images/hero-photo.jpg' %}" alt="A young learner at a laptop with a facilitator helping during a Scratch coding session" class="hero-photo" width="900" height="600" fetchpriority="high" onerror="this.remove()">
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <a href="https://www.wrouganda.org/" target="_blank" rel="noopener noreferrer" class="badge hero-corner-badge" data-umami-event="wro-uganda-link" data-umami-event-from="home">Uganda's official WRO affiliate</a>
+    <div class="hero-inner">
+        <div class="hero-content reveal">
+            <h1>We build <span class="hero-steam">STEAM</span> learning pathways</h1>
+            <p>We build the tools, resources and systems that enable STEAM education, from curiosity to creation.</p>
+            <div class="hero-actions">
+                <a href="{% url 'join' %}" class="btn btn-primary" data-umami-event="join-click" data-umami-event-from="home">Join</a>
+                <a href="{% url 'for_schools' %}" class="btn btn-outline">For Schools</a>
+            </div>
         </div>
-        <div class="dot-grid" aria-hidden="true"></div>
+        <div class="hero-controls">
+            <button type="button" class="hero-arrow hero-arrow--prev" data-hero-prev aria-label="Previous slide"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+            <button type="button" class="hero-arrow hero-arrow--next" data-hero-next aria-label="Next slide"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            <div class="hero-dots" role="group" aria-label="Choose a slide">
+                {% for slide in hero_slides %}
+                <button type="button" class="hero-dot" data-hero-dot="{{ forloop.counter0 }}" aria-label="Show slide {{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}></button>
+                {% endfor %}
+            </div>
+        </div>
     </div>
 </section>
 
-<section class="home-section home-build reveal">
+<div class="stats-row stats-row--home" role="group" aria-label="Mindset Coders at a glance">
+    <div class="stat-card">
+        <span class="stat-number" data-count="20000" data-suffix="+">20,000+</span>
+        <span class="stat-label">Learners</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number" data-count="1000" data-suffix="+">1,000+</span>
+        <span class="stat-label">Educators</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number" data-count="200" data-suffix="+">200+</span>
+        <span class="stat-label">Schools</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">2018</span>
+        <span class="stat-label">Founded</span>
+    </div>
+</div>
+
+<section class="home-section home-build ecosystem-redesign reveal" id="ecosystem">
     <h2>One ecosystem, built around the learner</h2>
-    <p class="section-subtitle">Mindset Coders is a STEAM EdTech product company. We don't run one-off workshops. We build the pieces that make STEAM education work, and connect them.</p>
-    <div class="build-cards-grid">
-        <div class="build-card reveal reveal-delay-1">
-            <div class="why-icon" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></div>
-            <h3>M-Pass</h3>
-            <p>A digital platform with a clear learning pathway.</p>
-        </div>
-        <div class="build-card reveal reveal-delay-2">
-            <div class="why-icon" aria-hidden="true"><i class="fa-solid fa-box-open"></i></div>
-            <h3>Products and Kits</h3>
-            <p>Hands-on tools for making and learning.</p>
-        </div>
-        <div class="build-card reveal reveal-delay-3">
-            <div class="why-icon" aria-hidden="true"><i class="fa-solid fa-school"></i></div>
-            <h3>Schools</h3>
-            <p>A route for classrooms to adopt STEAM properly.</p>
-        </div>
-        <div class="build-card reveal reveal-delay-4">
-            <div class="why-icon" aria-hidden="true"><i class="fa-solid fa-globe"></i></div>
-            <h3>Global Opportunities</h3>
-            <p>Competitions and peers beyond Uganda.</p>
-        </div>
+    <p class="section-subtitle">We build the pieces that make STEAM education work, and connect them.</p>
+    <div class="eco-grid">
+        <a class="eco-tile" href="https://mpass.mindsetlearn.org/" target="_blank" rel="noopener noreferrer" data-umami-event="go-mpass" data-umami-event-from="home">
+            <div class="eco-tile-media">
+                <img src="{% static 'images/mpass-passport.jpg' %}" alt="M-Pass learning passport card on a learner's home screen" width="540" height="482" loading="lazy" onerror="this.remove()">
+            </div>
+            <div class="eco-tile-body">
+                <span class="eco-tile-icon" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></span>
+                <h3>M-Pass</h3>
+                <p>A digital platform with a clear learning pathway.</p>
+                <span class="eco-tile-more" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
+        <a class="eco-tile" href="{% url 'shop' %}" data-umami-event="go-shop" data-umami-event-from="home">
+            <div class="eco-tile-media">
+                <img src="{% static 'images/schools-programs.jpg' %}" alt="Pupils in school uniform wiring small electronic components" width="900" height="600" loading="lazy" onerror="this.remove()">
+            </div>
+            <div class="eco-tile-body">
+                <span class="eco-tile-icon" aria-hidden="true"><i class="fa-solid fa-box-open"></i></span>
+                <h3>Products and Kits</h3>
+                <p>Tools for making and learning.</p>
+                <span class="eco-tile-more" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
+        <a class="eco-tile" href="{% url 'for_schools' %}">
+            <div class="eco-tile-media">
+                <img src="{% static 'images/schools-how.jpg' %}" alt="Two schoolgirls building a wooden robot with a solar panel" width="900" height="600" loading="lazy" onerror="this.remove()">
+            </div>
+            <div class="eco-tile-body">
+                <span class="eco-tile-icon" aria-hidden="true"><i class="fa-solid fa-school"></i></span>
+                <h3>Schools</h3>
+                <p>A route for classrooms to adopt STEAM properly.</p>
+                <span class="eco-tile-more" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
+        <a class="eco-tile" href="{% url 'global_opportunities' %}">
+            <div class="eco-tile-media">
+                <img src="{% static 'images/global-wro.jpg' %}" alt="A participant holding a photo frame next to the WRO Uganda mascot at the Uganda National Championship" width="900" height="600" loading="lazy" onerror="this.remove()">
+            </div>
+            <div class="eco-tile-body">
+                <span class="eco-tile-icon" aria-hidden="true"><i class="fa-solid fa-globe"></i></span>
+                <h3>Global Opportunities</h3>
+                <p>Competitions and peers beyond Uganda.</p>
+                <span class="eco-tile-more" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
     </div>
 </section>
 
-<section class="home-section steam-pathway section-decor reveal">
+<section class="home-section steam-pathway pathway-redesign section-decor reveal" id="pathway">
+    <noscript>
+        <style>
+            .pathway-tabs { display: none !important; }
+
+            .pathway-stepper .pathway-panel { display: grid !important; }
+        </style>
+    </noscript>
     <div class="dot-grid dot-grid--section dot-grid--section-tr" aria-hidden="true"></div>
     <h2>Discover → Build → Innovate</h2>
-    <p class="section-subtitle">Every learner starts with curiosity. They learn by making things, then take those ideas further than the classroom.</p>
-    <div class="steam-pathway-steps">
-        <div class="steam-pathway-step reveal reveal-delay-1">
-            <span class="steam-pathway-icon why-icon" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
-            <h3>Discover</h3>
-            <p>Explore coding, robotics, design and creativity.</p>
+    <p class="section-subtitle">Every learner starts with curiosity.</p>
+    <div class="pathway-stepper" data-pathway-stepper>
+        <div class="pathway-tabs" role="tablist" aria-label="STEAM learning pathway steps">
+            <button type="button" class="pathway-tab" id="pathway-tab-discover" role="tab" aria-selected="true" aria-controls="pathway-panel-discover" tabindex="0" data-pathway-tab="0">
+                <span class="pathway-tab-icon" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
+                Discover
+            </button>
+            <button type="button" class="pathway-tab" id="pathway-tab-build" role="tab" aria-selected="false" aria-controls="pathway-panel-build" tabindex="-1" data-pathway-tab="1">
+                <span class="pathway-tab-icon" aria-hidden="true"><i class="fa-solid fa-hammer"></i></span>
+                Build
+            </button>
+            <button type="button" class="pathway-tab" id="pathway-tab-innovate" role="tab" aria-selected="false" aria-controls="pathway-panel-innovate" tabindex="-1" data-pathway-tab="2">
+                <span class="pathway-tab-icon" aria-hidden="true"><i class="fa-solid fa-lightbulb"></i></span>
+                Innovate
+            </button>
         </div>
-        <span class="steam-pathway-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
-        <div class="steam-pathway-step reveal reveal-delay-2">
-            <span class="steam-pathway-icon why-icon" aria-hidden="true"><i class="fa-solid fa-hammer"></i></span>
-            <h3>Build</h3>
-            <p>Turn ideas into real projects.</p>
-        </div>
-        <span class="steam-pathway-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
-        <div class="steam-pathway-step reveal reveal-delay-3">
-            <span class="steam-pathway-icon why-icon" aria-hidden="true"><i class="fa-solid fa-lightbulb"></i></span>
-            <h3>Innovate</h3>
-            <p>Solve real problems and share them with the world.</p>
+        <div class="pathway-panels">
+            <div class="pathway-panel is-active" id="pathway-panel-discover" role="tabpanel" aria-labelledby="pathway-tab-discover" tabindex="0" data-pathway-panel="0">
+                <div class="pathway-panel-media">
+                    <img src="{% static 'images/steam-hero.jpg' %}" alt="Children learning to code at computers during the STEAM Experience" width="1400" height="933" loading="lazy" onerror="this.remove()">
+                </div>
+                <div class="pathway-panel-copy">
+                    <span class="pathway-panel-step" aria-hidden="true">01</span>
+                    <h3>Discover</h3>
+                    <p>Explore coding, robotics, design and creativity.</p>
+                </div>
+            </div>
+            <div class="pathway-panel" id="pathway-panel-build" role="tabpanel" aria-labelledby="pathway-tab-build" tabindex="0" data-pathway-panel="1">
+                <div class="pathway-panel-media">
+                    <img src="{% static 'images/schools-how.jpg' %}" alt="Two schoolgirls building a wooden robot with a solar panel" width="900" height="600" loading="lazy" onerror="this.remove()">
+                </div>
+                <div class="pathway-panel-copy">
+                    <span class="pathway-panel-step" aria-hidden="true">02</span>
+                    <h3>Build</h3>
+                    <p>Turn ideas into real projects.</p>
+                </div>
+            </div>
+            <div class="pathway-panel" id="pathway-panel-innovate" role="tabpanel" aria-labelledby="pathway-tab-innovate" tabindex="0" data-pathway-panel="2">
+                <div class="pathway-panel-media">
+                    <img src="{% static 'images/innovators.jpg' %}" alt="A young learner presenting his app idea on a large screen at a Cool Kids Code session" width="900" height="600" loading="lazy" onerror="this.remove()">
+                </div>
+                <div class="pathway-panel-copy">
+                    <span class="pathway-panel-step" aria-hidden="true">03</span>
+                    <h3>Innovate</h3>
+                    <p>Solve real problems and share them with the world.</p>
+                </div>
+            </div>
         </div>
     </div>
-    <p class="steam-pathway-closing reveal reveal-delay-4">Technology doesn't replace creativity. It gives creativity new ways to come alive, through robotics, music, design, storytelling and more.</p>
+    <blockquote class="pathway-quote reveal">
+        <p>Technology doesn't replace creativity. It gives creativity new ways to come alive, through robotics, music, design, storytelling and more.</p>
+    </blockquote>
 </section>
 
 <section class="home-section home-mindset-learn section-tint section-decor reveal">
@@ -127,7 +220,7 @@
 
 <section class="home-section wro-spotlight home-global reveal">
     <div class="wro-spotlight-content">
-        <img src="{% static 'images/wro-uganda-white.png' %}" alt="World Robot Olympiad Uganda" class="wro-spotlight-logo" width="320" height="227">
+        <img src="{% static 'images/wro-uganda-white.png' %}" alt="World Robot Olympiad Uganda" class="wro-spotlight-logo" width="320" height="227" loading="lazy">
         <h2>Learning that reaches beyond Uganda</h2>
         <p>Our learners compete at the World Robot Olympiad, collaborate with students in other countries and show their work to a global STEAM community. WRO is one doorway, and there are more.</p>
         <a href="{% url 'global_opportunities' %}" class="btn btn-primary">Explore Global Opportunities</a>
@@ -181,51 +274,6 @@
     </div>
     <!-- TODO: link to Shop page when built -->
     <p class="section-cta-wrap"><a href="{% url 'shop' %}" class="btn btn-primary" data-umami-event="go-shop" data-umami-event-from="home">Shop Mindset Coders</a></p>
-</section>
-
-<section class="home-section home-impact reveal">
-    <h2>Real learners, real projects</h2>
-    <p class="section-subtitle">Behind every number is a student who built something.</p>
-    <div class="stats-row stats-row--inline reveal">
-        <div class="stat-card">
-            <span class="stat-number" data-count="20000" data-suffix="+">0</span>
-            <span class="stat-label">Learners</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-number" data-count="1000" data-suffix="+">0</span>
-            <span class="stat-label">Educators</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-number" data-count="200" data-suffix="+">0</span>
-            <span class="stat-label">Schools</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-number">2018</span>
-            <span class="stat-label">Founded</span>
-        </div>
-    </div>
-    {% comment %}Restore story cards below when real learner stories exist.
-    <div class="story-cards">
-        <article class="story-card reveal reveal-delay-1">
-            <div class="img-slot img-slot--story">
-                <div class="img-slot__placeholder" aria-hidden="true"></div>
-            </div>
-            <p class="story-card-placeholder">Story coming soon</p>
-        </article>
-        <article class="story-card reveal reveal-delay-2">
-            <div class="img-slot img-slot--story">
-                <div class="img-slot__placeholder" aria-hidden="true"></div>
-            </div>
-            <p class="story-card-placeholder">Story coming soon</p>
-        </article>
-        <article class="story-card reveal reveal-delay-3">
-            <div class="img-slot img-slot--story">
-                <div class="img-slot__placeholder" aria-hidden="true"></div>
-            </div>
-            <p class="story-card-placeholder">Story coming soon</p>
-        </article>
-    </div>
-    {% endcomment %}
 </section>
 
 <section class="home-section home-ecosystem reveal">
@@ -349,4 +397,8 @@ ever rendered while the program is public.{% endcomment %}
 </dialog>
 {% endif %}
 
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/home.js' %}" defer></script>
 {% endblock %}

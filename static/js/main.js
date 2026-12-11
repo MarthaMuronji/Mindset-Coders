@@ -24,11 +24,47 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+    const siteHeader = document.querySelector('.site-header');
+    if (siteHeader) {
+        let headerTicking = false;
+        const updateHeader = function () {
+            siteHeader.classList.toggle('is-scrolled', window.scrollY > 8);
+            headerTicking = false;
+        };
+        updateHeader();
+        window.addEventListener('scroll', function () {
+            if (!headerTicking) {
+                window.requestAnimationFrame(updateHeader);
+                headerTicking = true;
+            }
+        }, { passive: true });
+    }
+
+    const navToggle = document.querySelector('.nav-toggle');
     const navCollapse = document.querySelector('.nav-collapse');
+    const setMenuOpen = function (open) {
+        if (!navCollapse) return;
+        navCollapse.classList.toggle('open', open);
+        if (navToggle) navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    if (navToggle && navCollapse) {
+        navToggle.addEventListener('click', function () {
+            setMenuOpen(!navCollapse.classList.contains('open'));
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && navCollapse.classList.contains('open')) {
+                setMenuOpen(false);
+                navToggle.focus();
+            }
+        });
+    }
+
     if (navCollapse) {
         navCollapse.querySelectorAll('a').forEach(function (link) {
             link.addEventListener('click', function () {
-                navCollapse.classList.remove('open');
+                setMenuOpen(false);
             });
         });
     }
@@ -134,6 +170,7 @@
         }, { threshold: 0.5 });
 
         counters.forEach(function (el) {
+            el.textContent = '0' + (el.dataset.suffix || '');
             countObserver.observe(el);
         });
     }

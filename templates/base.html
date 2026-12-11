@@ -43,6 +43,20 @@
                 opacity: 1 !important;
                 transform: none !important;
             }
+
+            @media (max-width: 999px) {
+                .nav-toggle {
+                    display: none !important;
+                }
+
+                .nav-collapse {
+                    display: flex !important;
+                    max-height: none !important;
+                    opacity: 1 !important;
+                    visibility: visible !important;
+                    padding: 12px 20px 6px !important;
+                }
+            }
         </style>
     </noscript>
 </head>
@@ -53,10 +67,10 @@
             <a href="{% url 'home' %}" class="logo">
                 <img src="{% static 'images/mindset-logo.png' %}" alt="Mindset Coders" width="200" height="100">
             </a>
-            <button class="nav-toggle" aria-label="Toggle menu" onclick="document.querySelector('.nav-collapse').classList.toggle('open')">
+            <button type="button" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="site-nav">
                 <span></span><span></span><span></span>
             </button>
-            <div class="nav-collapse">
+            <div class="nav-collapse" id="site-nav">
                 <ul class="nav-links">
     <li><a href="{% url 'home' %}">Home</a></li>
     <li><a href="{% url 'about' %}">About</a></li>
@@ -349,5 +363,6 @@
     {% endif %}
 
     <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
 </body>
 </html>
