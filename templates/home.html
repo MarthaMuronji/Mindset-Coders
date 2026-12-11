@@ -10,7 +10,7 @@
 
 {% if steam_public %}
 <div class="steam-strip" role="status">
-    Registration is open for the STEAM Experience holiday program
+    <span class="steam-strip-text">Registration is open for the STEAM Experience holiday program</span>
     <a href="{% url 'steam_experience' %}" data-umami-event="steam-strip-link" data-umami-event-from="home">Learn more</a>
 </div>
 {% endif %}
@@ -19,7 +19,7 @@
     <div class="hero-slides" aria-live="off">
         {% for slide in hero_slides %}
         <div class="hero-slide{% if forloop.first %} is-active{% endif %}" id="hero-slide-{{ forloop.counter0 }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ hero_slides|length }}" data-slide-index="{{ forloop.counter0 }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
-            <img src="{% static slide.image %}" alt="{{ slide.alt }}" width="{{ slide.width }}" height="{{ slide.height }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %} style="object-position: {{ slide.position }}" onerror="this.remove()">
+            <img src="{% static slide.image %}" alt="{{ slide.alt }}" width="{{ slide.width }}" height="{{ slide.height }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %} style="--slide-position: {{ slide.position }}; --slide-position-mobile: {{ slide.mobile_position }};" onerror="this.remove()">
         </div>
         {% endfor %}
     </div>

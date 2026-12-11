@@ -2,7 +2,8 @@ import re
 from html.parser import HTMLParser
 from pathlib import Path
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
+from django.urls import reverse
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -91,3 +92,32 @@ class HomeRedesignTests(SimpleTestCase):
         for event in ('join-click', 'wro-uganda-link', 'go-mpass', 'go-shop'):
             with self.subTest(event=event):
                 self.assertContains(self.response, f'data-umami-event="{event}"')
+
+    def test_hero_keeps_badge_links_strip_and_phone_crop_data(self):
+        self.assertContains(self.response, 'hero-corner-badge')
+        self.assertContains(self.response, 'https://www.wrouganda.org/')
+        self.assertContains(self.response, 'data-umami-event="wro-uganda-link"')
+        self.assertContains(self.response, 'WRO affiliate')
+
+        self.assertContains(self.response, f'href="{reverse("join")}"')
+        self.assertContains(self.response, f'href="{reverse("for_schools")}"')
+        self.assertContains(self.response, 'data-umami-event="join-click"')
+        self.assertContains(self.response, 'data-umami-event-from="home"')
+
+        self.assertEqual(self.html.count('--slide-position-mobile:'), 4)
+
+    @override_settings(STEAM_EXPERIENCE_PUBLIC=True)
+    def test_steam_strip_copy_and_link_are_unchanged(self):
+        response = self.client_class().get('/')
+        self.assertContains(
+            response,
+            'Registration is open for the STEAM Experience holiday program',
+        )
+        self.assertContains(response, 'data-umami-event="steam-strip-link"')
+        self.assertContains(response, '>Learn more</a>')
+
+    def test_phone_hero_rules_are_scoped_and_use_safe_area(self):
+        stylesheet = CSS_PATH.read_text(encoding='utf-8')
+        self.assertIn('@media (max-width: 640px)', stylesheet)
+        self.assertIn('env(safe-area-inset-bottom, 0px)', stylesheet)
+        self.assertIn('--slide-position-mobile', stylesheet)

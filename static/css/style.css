@@ -6001,6 +6001,7 @@ a.build-card:focus-visible {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: var(--slide-position, center);
 }
 
 .hero-overlay {
@@ -6618,6 +6619,119 @@ a.build-card:focus-visible {
 @media (max-width: 620px) {
     .eco-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Calmer phone hero. The header is 73px and the compact strip is 44px,
+   so 117px is the chrome above the hero at this width. */
+@media (max-width: 640px) {
+    .steam-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 2px 5px;
+        min-height: 44px;
+        padding: 4px 10px;
+        font-size: 11px;
+        line-height: 1.3;
+    }
+
+    .steam-strip a {
+        margin-left: 0;
+        padding: 2px;
+        white-space: nowrap;
+    }
+
+    .hero.hero-slideshow {
+        align-items: flex-end;
+        min-height: 440px;
+        min-height: calc(100vh - 117px);
+        min-height: calc(100svh - 117px);
+        min-height: max(440px, calc(100vh - 117px));
+        min-height: max(440px, calc(100svh - 117px));
+    }
+
+    .hero-slide img {
+        object-position: var(--slide-position-mobile, center);
+    }
+
+    .hero-overlay {
+        background:
+            linear-gradient(to top, rgba(var(--navy-dark-rgb), 0.96) 0%, rgba(var(--navy-dark-rgb), 0.88) 34%, rgba(var(--navy-dark-rgb), 0.48) 66%, rgba(var(--navy-dark-rgb), 0.16) 100%),
+            linear-gradient(to right, rgba(var(--navy-dark-rgb), 0.9) 0%, rgba(var(--navy-dark-rgb), 0.62) 58%, rgba(var(--navy-dark-rgb), 0.3) 100%);
+    }
+
+    .hero-inner {
+        padding: 24px 18px calc(140px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .hero-slideshow .hero-content h1 {
+        margin-bottom: 12px;
+        font-size: clamp(1.75rem, 8.4vw, 2.2rem);
+        line-height: 1.05;
+    }
+
+    .hero-slideshow .hero-content p {
+        display: -webkit-box;
+        max-width: 100%;
+        margin-bottom: 16px;
+        overflow: hidden;
+        font-size: clamp(0.8rem, 3.5vw, 0.875rem);
+        line-height: 1.45;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .hero-slideshow .hero-actions {
+        gap: 4px;
+    }
+
+    .hero-slideshow .hero-actions .btn-primary {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 22px;
+    }
+
+    .hero-slideshow .hero-actions .btn-outline {
+        align-self: flex-start;
+        width: auto;
+        min-height: 44px;
+        padding: 8px 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--white);
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    .hero-slideshow .hero-actions .btn-outline::after {
+        content: "\2192";
+        margin-left: 8px;
+        font-size: 1.05em;
+    }
+
+    .hero-slideshow .hero-actions .btn-outline:hover {
+        background: transparent;
+        color: var(--green);
+    }
+
+    .hero-corner-badge {
+        top: auto;
+        right: auto;
+        bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+        left: 18px;
+        max-width: calc(100% - 36px);
+        padding: 4px 9px;
+        font-size: 10.5px;
+        line-height: 1.3;
+    }
+
+    .hero-dots {
+        bottom: calc(56px + env(safe-area-inset-bottom, 0px));
     }
 }
 
