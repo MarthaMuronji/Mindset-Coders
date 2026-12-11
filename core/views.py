@@ -118,7 +118,8 @@ def get_current_stage(today=None):
 
 # The Home hero slides live in one list so a photo can be swapped by name.
 # Each entry carries the static path, alt text, real pixel size and the
-# object position that keeps the subject in frame.
+# object position that keeps the subject in frame. The mobile position is
+# used only on phones, so the wider crops stay untouched above 640px.
 HERO_SLIDES = [
     {
         'image': 'images/hero-photo.jpg',
@@ -126,6 +127,7 @@ HERO_SLIDES = [
         'width': 900,
         'height': 600,
         'position': 'center',
+        'mobile_position': '88% center',
     },
     {
         'image': 'images/mindset-learn.jpg',
@@ -133,6 +135,7 @@ HERO_SLIDES = [
         'width': 900,
         'height': 600,
         'position': 'center',
+        'mobile_position': '75% center',
     },
     {
         'image': 'images/schools.jpg',
@@ -140,6 +143,7 @@ HERO_SLIDES = [
         'width': 900,
         'height': 600,
         'position': 'center 35%',
+        'mobile_position': '90% center',
     },
     {
         'image': 'images/global-wro.jpg',
@@ -147,6 +151,7 @@ HERO_SLIDES = [
         'width': 900,
         'height': 600,
         'position': 'center',
+        'mobile_position': '72% center',
     },
 ]
 
