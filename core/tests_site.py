@@ -198,8 +198,12 @@ class HeaderAndSocialSiteTests(SimpleTestCase):
         stylesheet = (
             Path(__file__).resolve().parents[1] / 'static' / 'css' / 'style.css'
         ).read_text(encoding='utf-8')
-        self.assertIn('grid-column: span 2;', stylesheet)
-        self.assertIn('object-position: center top;', stylesheet)
+        self.assertIn(
+            'grid-template-columns: repeat(3, minmax(0, 1fr));', stylesheet,
+        )
+        self.assertNotIn('grid-column: span 2;', stylesheet)
+        self.assertIn('object-fit: contain;', stylesheet)
+        self.assertNotIn('object-position: center top;', stylesheet)
         self.assertIn('@media (max-width: 500px)', stylesheet)
         self.assertNotIn('images/products/', product_section)
         self.assertNotIn("Byte's World", product_section)
