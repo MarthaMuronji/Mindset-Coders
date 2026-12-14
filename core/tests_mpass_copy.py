@@ -1,8 +1,7 @@
 import re
 from django.test import SimpleTestCase
 
-LINE_1 = 'M-Pass is the Mindset STEAM Learning Passport, helping learners document their projects, showcase their work, and track their growth in practical STEAM competencies.'
-LINE_2 = "It combines a learner portfolio with evidence-based competency tracking, making each learner's progress visible and giving them a record of what they can do."
+MPASS_SUMMARY = 'M-Pass is the Mindset STEAM Learning Passport. Learners document their projects, showcase their work and track their STEAM competencies in one place.'
 
 
 class MPassCopyTests(SimpleTestCase):
@@ -27,12 +26,11 @@ class MPassCopyTests(SimpleTestCase):
                 f'Found "Mindset Learn" in {url}',
             )
 
-    def test_mpass_two_lines_appear_word_for_word_on_home(self):
+    def test_mpass_summary_appears_word_for_word_on_home(self):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
         html = response.content.decode('utf-8')
-        self.assertIn(LINE_1, html)
-        self.assertIn(LINE_2, html)
+        self.assertIn(MPASS_SUMMARY, html)
 
     def test_home_join_buttons_point_to_the_join_route(self):
         response = self.client.get('/')

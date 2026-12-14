@@ -12,10 +12,10 @@
     <p>{{ mindset_edit_intro }}</p>
 </section>
 
-<nav class="product-pills blog-filters" aria-label="Filter posts by category">
-    <a class="product-pill" href="{% url 'blog' %}"{% if not selected_category %} aria-current="page"{% endif %}>All</a>
+<nav class="blog-filter-pills blog-filters" aria-label="Filter posts by category">
+    <a class="blog-filter-pill" href="{% url 'blog' %}"{% if not selected_category %} aria-current="page"{% endif %}>All</a>
     {% for slug, label in blog_categories %}
-    <a class="product-pill" href="{% url 'blog' %}?category={{ slug }}"{% if selected_category == slug %} aria-current="page"{% endif %}>{{ label }}</a>
+    <a class="blog-filter-pill" href="{% url 'blog' %}?category={{ slug }}"{% if selected_category == slug %} aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
 </nav>
 

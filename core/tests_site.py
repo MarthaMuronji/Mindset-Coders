@@ -128,6 +128,94 @@ class HeaderAndSocialSiteTests(SimpleTestCase):
             stylesheet,
         )
 
+    def test_home_innovator_chips_link_to_their_contact_topics(self):
+        response = self.client.get('/')
+
+        for topic, label, icon in (
+            ('fund', 'Fund', 'fa-hand-holding-dollar'),
+            ('equip', 'Equip', 'fa-toolbox'),
+            ('mentor', 'Mentor', 'fa-user-group'),
+            ('circle-partner', 'Partner', 'fa-handshake'),
+        ):
+            with self.subTest(topic=topic):
+                self.assertContains(
+                    response,
+                    '<a class="action-chip" href="/contact/?topic={}#contact-form">'.format(topic),
+                    html=False,
+                )
+                self.assertContains(response, 'class="fa-solid {}"'.format(icon))
+                self.assertContains(response, '</i> {}</a>'.format(label))
+
+    def test_home_products_use_book_covers_and_shop_routes(self):
+        response = self.client.get('/')
+        html = response.content.decode()
+        product_section = html.split(
+            '<section class="home-section home-products reveal">', 1,
+        )[1].split('</section>', 1)[0]
+        bundle_index = product_section.index(
+            '<a class="product-tile product-tile--bundle reveal"'
+        )
+        bundle_end = product_section.index('</a>', bundle_index)
+        bundle_tile = product_section[bundle_index:bundle_end]
+
+        self.assertIn('href="/shop/"', bundle_tile)
+        self.assertIn(
+            'src="/static/images/21st-century-skills-book-bundle.jpg"',
+            bundle_tile,
+        )
+        self.assertRegex(
+            bundle_tile,
+            r'<img[^>]+alt="[^"]+" width="900" height="900" loading="lazy"',
+        )
+        self.assertNotIn('UGX', bundle_tile)
+        products = (
+            ('science-experiments-for-kids', 'images/science-experiments-for-kids.jpg', '900', '600'),
+            ('critical-thinking-for-kids', 'images/critical-thinking-for-kids.jpg', '900', '900'),
+            ('ai-and-machine-learning-for-kids', 'images/ai-and-machine-learning-for-kids.jpg', '900', '900'),
+            ('zuri-and-the-toy-that-wouldnt-move', 'images/zuri-and-the-toy-that-wouldnt-move.jpg', '900', '900'),
+        )
+        for slug, image, width, height in products:
+            with self.subTest(slug=slug):
+                self.assertIn('href="/shop/{}/"'.format(slug), product_section)
+                self.assertIn(
+                    'src="/static/{}"'.format(image),
+                    product_section,
+                )
+                self.assertRegex(
+                    product_section,
+                    r'<img[^>]+src="/static/{}"[^>]+alt="[^"]+" '
+                    r'width="{}" height="{}" loading="lazy"'.format(
+                        re.escape(image), width, height,
+                    ),
+                )
+
+        self.assertIn('href="/shop/"', product_section)
+        self.assertRegex(
+            product_section,
+            r'<img[^>]+src="/static/images/robobox\.jpg"[^>]+alt="[^"]+" '
+            r'width="900" height="600" loading="lazy"',
+        )
+        stylesheet = (
+            Path(__file__).resolve().parents[1] / 'static' / 'css' / 'style.css'
+        ).read_text(encoding='utf-8')
+        self.assertIn(
+            'grid-template-columns: repeat(3, minmax(0, 1fr));', stylesheet,
+        )
+        self.assertNotIn('grid-column: span 2;', stylesheet)
+        self.assertIn('object-fit: contain;', stylesheet)
+        self.assertNotIn('object-position: center top;', stylesheet)
+        self.assertIn('@media (max-width: 500px)', stylesheet)
+        self.assertNotIn('images/products/', product_section)
+        self.assertNotIn("Byte's World", product_section)
+        self.assertNotIn('Byte Thinks', product_section)
+        self.assertNotIn('Mission cards', product_section)
+        self.assertNotIn('Teacher resources', product_section)
+        self.assertEqual(product_section.count('See all products'), 1)
+        self.assertContains(
+            response,
+            'Tools, resources and systems that make STEAM education work.',
+        )
+
     def test_header_has_no_login_and_keeps_m_pass(self):
         response = self.client.get('/')
 
