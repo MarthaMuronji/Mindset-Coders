@@ -1,4 +1,5 @@
 from html import unescape
+from pathlib import Path
 from unittest import mock
 
 from django.core.exceptions import ImproperlyConfigured
@@ -158,6 +159,22 @@ class BlogTests(TestCase):
             unknown,
             'href="/the-mindset-edit/" aria-current="page"',
         )
+
+    def test_category_filters_keep_their_pill_classes_and_styles(self):
+        response = self.client.get('/the-mindset-edit/')
+        stylesheet = (
+            Path(__file__).resolve().parents[1] / 'static' / 'css' / 'style.css'
+        ).read_text(encoding='utf-8')
+
+        self.assertContains(response, '<nav class="blog-filter-pills blog-filters"')
+        self.assertContains(
+            response,
+            '<a class="blog-filter-pill" href="/the-mindset-edit/" aria-current="page">All</a>',
+        )
+        self.assertIn('.blog-filter-pill {', stylesheet)
+        self.assertIn('border-radius: 999px;', stylesheet)
+        self.assertIn('.blog-filter-pill[aria-current="page"] {', stylesheet)
+        self.assertIn('background: var(--navy);', stylesheet)
 
     def test_post_page_shows_linked_category_and_new_back_link(self):
         post = self.make_post(
