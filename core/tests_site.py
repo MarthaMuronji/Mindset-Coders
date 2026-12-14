@@ -158,14 +158,16 @@ class HeaderAndSocialSiteTests(SimpleTestCase):
         bundle_end = product_section.index('</a>', bundle_index)
         bundle_tile = product_section[bundle_index:bundle_end]
 
-        self.assertIn('href="/shop/"', bundle_tile)
+        self.assertIn('href="/contact/?topic=products"', bundle_tile)
+        self.assertIn('data-umami-event="contact-products"', bundle_tile)
+        self.assertIn('data-umami-event-from="home"', bundle_tile)
         self.assertIn(
-            'src="/static/images/21st-century-skills-book-bundle.jpg"',
+            'src="/static/images/book-bundle-three-books.jpg"',
             bundle_tile,
         )
         self.assertRegex(
             bundle_tile,
-            r'<img[^>]+alt="[^"]+" width="900" height="900" loading="lazy"',
+            r'<img[^>]+alt="[^"]+" width="766" height="381" loading="lazy"',
         )
         self.assertNotIn('UGX', bundle_tile)
         products = (
