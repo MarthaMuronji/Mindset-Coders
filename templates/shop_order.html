@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order books | Mindset Coders{% endblock %}
+{% block meta_title_og %}Order books | Mindset Coders{% endblock %}
+{% block meta_description %}Order books and the 21st Century Skills Book Bundle from Mindset Coders. We call to confirm your order and delivery.{% endblock %}
+{% block og_description %}Order books and the 21st Century Skills Book Bundle from Mindset Coders. We call to confirm your order and delivery.{% endblock %}
+
+{% block content %}
+
+<section class="about-hero reveal">
+    <span class="badge">Shop</span>
+    <h1>Order your books</h1>
+    <p>Choose your books, tell us how to reach you, and pick how you will pay. Our team will call to confirm your order and delivery.</p>
+</section>
+
+<section class="contact-section">
+    <div class="contact-form-wrap reveal reveal-delay-1">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="form-success{% if message.tags == 'error' %} form-error{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="form_timestamp" value="{{ form_timestamp }}">
+            <input type="hidden" name="submission_token" value="{{ submission_token }}">
+            {{ form.non_field_errors }}
+
+            <fieldset class="form-group">
+                <legend>Your books</legend>
+                {% for product in products %}
+                <div class="form-group">
+                    <label for="quantity-{{ product.slug }}">{{ product.name }}</label>
+                    <p class="field-hint">UGX {{ product.display_price }}{% if product.show_previous_price %} <del>UGX {{ product.display_previous_price }}</del>{% endif %}</p>
+                    {% if product.note %}<p class="field-hint">{{ product.note }}</p>{% endif %}
+                    <input type="number" min="0" max="10" step="1" name="quantity_{{ product.slug }}" id="quantity-{{ product.slug }}" value="{{ product.quantity_value }}" data-price="{{ product.price }}" data-quantity-input>
+                </div>
+                {% endfor %}
+                <p class="shop-order-total">Total: <strong id="order-total">UGX 0</strong></p>
+                <p class="field-hint">Delivery is not included. We confirm the delivery fee by phone.</p>
+            </fieldset>
+
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                {{ form.name.errors }}
+                {{ form.name }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                {{ form.phone.errors }}
+                {{ form.phone }}
+                {% if form.phone.help_text %}<p class="field-hint">{{ form.phone.help_text }}</p>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                {{ form.email.errors }}
+                {{ form.email }}
+            </div>
+
+            <fieldset class="form-group">
+                <legend>{{ form.fulfilment.label }}</legend>
+                {{ form.fulfilment.errors }}
+                <div class="payment-method-options">
+                    {% for option in form.fulfilment %}
+                    <label class="payment-method-card">
+                        {{ option.tag }}
+                        <span>{{ option.choice_label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <div id="delivery-fields" hidden>
+                <fieldset class="form-group">
+                    <legend>{{ form.delivery_zone.label }}</legend>
+                    {{ form.delivery_zone.errors }}
+                    <div class="payment-method-options">
+                        {% for option in form.delivery_zone %}
+                        <label class="payment-method-card">
+                            {{ option.tag }}
+                            <span>{{ option.choice_label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <div class="form-group">
+                    <label for="{{ form.delivery_area.id_for_label }}">{{ form.delivery_area.label }}</label>
+                    {{ form.delivery_area.errors }}
+                    {{ form.delivery_area }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.delivery_address.id_for_label }}">{{ form.delivery_address.label }}</label>
+                    {{ form.delivery_address.errors }}
+                    {{ form.delivery_address }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.delivery_phone.id_for_label }}">{{ form.delivery_phone.label }}</label>
+                    {{ form.delivery_phone.errors }}
+                    {{ form.delivery_phone }}
+                    {% if form.delivery_phone.help_text %}<p class="field-hint">{{ form.delivery_phone.help_text }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>
+                {{ form.note.errors }}
+                {{ form.note }}
+            </div>
+
+            <fieldset class="form-group payment-method-group" id="payment-method-group">
+                <legend>{{ form.payment_method.label }}</legend>
+                {{ form.payment_method.errors }}
+                <div class="payment-method-options">
+                    {% for option in form.payment_method %}
+                    <label class="payment-method-card" data-payment-option="{{ option.data.value }}">
+                        {{ option.tag }}
+                        <span>{{ option.choice_label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <p class="field-hint" id="payment-note" hidden></p>
+            </fieldset>
+
+            <div class="form-group">
+                <label for="{{ form.consent.id_for_label }}" class="consent-label">{{ form.consent }} {{ form.consent.label }}</label>
+                {{ form.consent.errors }}
+            </div>
+            {# Spam trap: hidden by CSS, and never read into the model #}
+            <div class="honeypot-field" aria-hidden="true">
+                {{ form.website }}
+            </div>
+            <button type="submit" class="btn btn-green" data-umami-event="shop-order-sent" data-umami-event-from="shop-order">Send my order</button>
+        </form>
+        <script>
+            (function () {
+                var hasKcb = {% if kcb_available %}true{% else %}false{% endif %};
+                var hasKacyber = {% if kacyber_available %}true{% else %}false{% endif %};
+                var totalElement = document.getElementById('order-total');
+                var quantityInputs = document.querySelectorAll('input[data-quantity-input]');
+                function formatUGX(value) {
+                    return 'UGX ' + value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                }
+                function updateTotal() {
+                    var total = 0;
+                    quantityInputs.forEach(function (input) {
+                        var quantity = parseInt(input.value, 10) || 0;
+                        var price = parseInt(input.getAttribute('data-price'), 10) || 0;
+                        total += quantity * price;
+                    });
+                    totalElement.textContent = formatUGX(total);
+                }
+                quantityInputs.forEach(function (input) {
+                    input.addEventListener('input', updateTotal);
+                });
+                updateTotal();
+
+                var deliveryFields = document.getElementById('delivery-fields');
+                var fulfilmentInputs = document.querySelectorAll('input[name="fulfilment"]');
+                var zoneInputs = document.querySelectorAll('input[name="delivery_zone"]');
+                var areaInput = document.getElementById('{{ form.delivery_area.id_for_label }}');
+                var addressInput = document.getElementById('{{ form.delivery_address.id_for_label }}');
+                var paymentNote = document.getElementById('payment-note');
+                function selectedValue(inputs) {
+                    for (var i = 0; i < inputs.length; i += 1) {
+                        if (inputs[i].checked) return inputs[i].value;
+                    }
+                    return '';
+                }
+                function updatePaymentChoices() {
+                    var isDelivery = selectedValue(fulfilmentInputs) === 'deliver';
+                    var zone = selectedValue(zoneInputs);
+                    deliveryFields.hidden = !isDelivery;
+                    if (areaInput) areaInput.required = isDelivery;
+                    if (addressInput) addressInput.required = isDelivery;
+                    var shown = 0;
+                    document.querySelectorAll('[data-payment-option]').forEach(function (label) {
+                        var method = label.getAttribute('data-payment-option');
+                        var visible = method === 'cash_on_delivery'
+                            ? (isDelivery && zone === 'kampala')
+                            : (method === 'kcb_merchant_pay' ? hasKcb : hasKacyber);
+                        label.hidden = !visible;
+                        if (visible) shown += 1;
+                        var radio = label.querySelector('input[type="radio"]');
+                        if (radio && !visible && radio.checked) radio.checked = false;
+                    });
+                    paymentNote.hidden = shown !== 0;
+                    if (shown === 0) {
+                        paymentNote.textContent = 'We will send you the payment details when we call to confirm.';
+                    }
+                }
+                fulfilmentInputs.forEach(function (input) { input.addEventListener('change', updatePaymentChoices); });
+                zoneInputs.forEach(function (input) { input.addEventListener('change', updatePaymentChoices); });
+                updatePaymentChoices();
+
+                var form = document.querySelector('.contact-form-wrap form');
+                if (form) {
+                    var submitButton = form.querySelector('button[type="submit"]');
+                    if (submitButton) {
+                        var defaultLabel = submitButton.textContent;
+                        var isSubmitting = false;
+                        function resetButton() {
+                            isSubmitting = false;
+                            submitButton.disabled = false;
+                            submitButton.textContent = defaultLabel;
+                            submitButton.removeAttribute('aria-busy');
+                        }
+                        form.addEventListener('submit', function (event) {
+                            if (isSubmitting) {
+                                event.preventDefault();
+                                return;
+                            }
+                            if (!form.noValidate && typeof form.checkValidity === 'function' && !form.checkValidity()) {
+                                return;
+                            }
+                            isSubmitting = true;
+                            submitButton.disabled = true;
+                            submitButton.textContent = 'Sending...';
+                            submitButton.setAttribute('aria-busy', 'true');
+                        });
+                        window.addEventListener('pageshow', function (event) {
+                            if (event.persisted) resetButton();
+                        });
+                    }
+                }
+            })();
+        </script>
+        <p class="story-share-note">Read how we handle your information on our <a href="{% url 'privacy' %}">privacy page</a>.</p>
+    </div>
+</section>
+
+{% endblock %}

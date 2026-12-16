@@ -60,6 +60,12 @@ ADMIN_URL_PATH = '{}/'.format(ADMIN_URL_PATH or 'admin')
 # sitemap, not tracked, and not linked from anywhere on the site.
 STEAM_EXPERIENCE_PUBLIC = os.environ.get('STEAM_EXPERIENCE_PUBLIC', 'False') == 'True'
 
+# Shop checkout. Each stays empty until the team sets it in the environment,
+# so an unfinished setting simply hides that choice.
+SHOP_KCB_MERCHANT_CODE = os.environ.get('SHOP_KCB_MERCHANT_CODE', '').strip()
+SHOP_KACYBERPAY_LINK = os.environ.get('SHOP_KACYBERPAY_LINK', '').strip()
+ORDER_NOTIFY_EMAILS = _comma_separated_env('ORDER_NOTIFY_EMAILS')
+
 ALLOWED_HOSTS = _get_allowed_hosts()
 
 CSRF_TRUSTED_ORIGINS = _comma_separated_env('CSRF_TRUSTED_ORIGINS')

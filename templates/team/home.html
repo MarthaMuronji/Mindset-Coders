@@ -14,6 +14,13 @@
         <span>Open registrations</span>
       </a>
     {% endif %}
+    {% if can_view_orders %}
+      <a class="team-area-card" href="{% url 'team_orders' %}">
+        <h2>Shop orders{% if new_order_count %} <span class="team-badge">{{ new_order_count }} new</span>{% endif %}</h2>
+        <p>See shop orders and mark them paid.</p>
+        <span>Open shop orders</span>
+      </a>
+    {% endif %}
     {% if can_view_messages %}
       <a class="team-area-card" href="{% url 'team_messages' %}">
         <h2>Contact messages</h2>

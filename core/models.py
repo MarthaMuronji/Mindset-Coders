@@ -311,6 +311,10 @@ class AuditEvent(models.Model):
         ('post_published', 'Published blog post'),
         ('post_unpublished', 'Unpublished blog post'),
         ('post_deleted', 'Deleted blog post'),
+        ('order_opened', 'Opened shop order'),
+        ('order_status_changed', 'Changed shop order status'),
+        ('order_delivery_fee_set', 'Set shop order delivery fee'),
+        ('order_paid', 'Marked shop order paid'),
     ]
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -354,6 +358,116 @@ class LoginThrottle(models.Model):
     failures = models.PositiveIntegerField(default=0)
     locked_until = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class Order(models.Model):
+    """One shop order from the order form, read in the team area.
+
+    It is never shown on the website. Prices and the total are stored at
+    order time, so the record still reads correctly if a price changes later.
+    """
+
+    FULFILMENT_CHOICES = [
+        ('collect', 'Collect'),
+        ('deliver', 'Deliver'),
+    ]
+
+    DELIVERY_ZONE_CHOICES = [
+        ('kampala', 'Within Kampala'),
+        ('outside', 'Outside Kampala'),
+    ]
+
+    PAYMENT_METHOD_CHOICES = [
+        ('kcb_merchant_pay', 'KCB Merchant Pay'),
+        ('kacyberpay', 'Kacyber'),
+        ('cash_on_delivery', 'Cash on delivery'),
+    ]
+
+    STATUS_CHOICES = [
+        ('new', 'New'),
+        ('confirmed', 'Confirmed'),
+        ('packed', 'Packed'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled'),
+    ]
+
+    PAYMENT_STATUS_CHOICES = [
+        ('unpaid', 'Unpaid'),
+        ('paid', 'Paid'),
+    ]
+
+    name = models.CharField(max_length=100)
+    phone = models.CharField(max_length=30)
+    phone_normalised = models.CharField(max_length=30)
+    email = models.EmailField()
+    fulfilment = models.CharField(max_length=20, choices=FULFILMENT_CHOICES)
+    delivery_zone = models.CharField(
+        max_length=20, choices=DELIVERY_ZONE_CHOICES, blank=True
+    )
+    delivery_area = models.CharField(max_length=200, blank=True)
+    delivery_address = models.CharField(max_length=300, blank=True)
+    delivery_phone = models.CharField(max_length=30, blank=True)
+    note = models.TextField(blank=True)
+    consent = models.BooleanField()
+    payment_method = models.CharField(
+        max_length=20, choices=PAYMENT_METHOD_CHOICES
+    )
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default='new'
+    )
+    payment_status = models.CharField(
+        max_length=20, choices=PAYMENT_STATUS_CHOICES, default='unpaid'
+    )
+    paid_at = models.DateTimeField(null=True, blank=True)
+    paid_by = models.CharField(max_length=150, blank=True)
+    payment_note = models.TextField(blank=True)
+    delivery_fee = models.PositiveIntegerField(null=True, blank=True)
+    total = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    submission_token = models.CharField(
+        max_length=64,
+        null=True,
+        blank=True,
+        unique=True,
+        db_index=True,
+    )
+    anonymised = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        permissions = [
+            ('view_full_order', 'Can view full shop order details'),
+            ('change_order_status', 'Can change shop order status'),
+            ('record_order_payment', 'Can mark shop orders paid'),
+            ('change_order_delivery_fee', 'Can set a shop order delivery fee'),
+        ]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def reference(self):
+        return 'MC-ORDER-{}'.format(self.pk) if self.pk else ''
+
+    def items_summary(self):
+        return ', '.join(
+            '{} x {}'.format(item.product_name, item.quantity)
+            for item in self.items.all()
+        )
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(
+        Order, on_delete=models.CASCADE, related_name='items'
+    )
+    product_slug = models.CharField(max_length=100)
+    product_name = models.CharField(max_length=200)
+    unit_price = models.PositiveIntegerField()
+    quantity = models.PositiveSmallIntegerField()
+    line_total = models.PositiveIntegerField()
+
+    def __str__(self):
+        return '{} x {}'.format(self.product_name, self.quantity)
 
 
 @receiver(post_migrate, dispatch_uid='core.create_team_role_groups')

@@ -645,3 +645,25 @@
         flex-direction: column;
     }
 }
+
+.team-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--green-light);
+    color: var(--navy-dark);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.team-status-new {
+    background: #fff3d4;
+    color: #704b00;
+}
+
+.team-status-unpaid {
+    background: #fff3d4;
+    color: #704b00;
+}

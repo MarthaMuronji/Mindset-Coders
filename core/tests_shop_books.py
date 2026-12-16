@@ -89,8 +89,7 @@ class ShopBooksTests(SimpleTestCase):
         )
         for page in pages:
             plain_text = unescape(re.sub(r'<[^>]*>', ' ', page)).lower()
-            for term in ('stock', 'delivery', 'ordering', 'payment'):
-                self.assertNotIn(term, plain_text)
+            self.assertNotIn('stock', plain_text)
 
     def test_all_books_show_previous_and_current_prices_with_accessible_text(self):
         expected_prices = {
@@ -98,6 +97,7 @@ class ShopBooksTests(SimpleTestCase):
             'critical-thinking-for-kids': (35000, 25000),
             'ai-and-machine-learning-for-kids': (45000, 35000),
             'zuri-and-the-toy-that-wouldnt-move': (25000, 20000),
+            '21st-century-skills-book-bundle': (75000, 65000),
         }
         shop_html = self.client.get(reverse('shop')).content.decode()
         for book in SHOP_BOOKS:
@@ -150,7 +150,7 @@ class ShopBooksTests(SimpleTestCase):
     def test_shop_keeps_the_existing_online_ordering_sentence(self):
         self.assertContains(
             self.client.get(reverse('shop')),
-            'Online ordering is not open yet. For now, send us a message and we will help you.',
+            'Order the books and the bundle through the order form.',
         )
 
     def test_toy_storybook_does_not_show_an_age(self):

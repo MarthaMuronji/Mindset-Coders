@@ -870,6 +870,33 @@ def steam_experience(request):
 # Shop page products: adding one entry here adds one product tile on the page.
 SHOP_BOOKS = [
     {
+        'slug': '21st-century-skills-book-bundle',
+        'name': '21st Century Skills Book Bundle',
+        'tagline': 'Small minds. Big ideas. Future-ready skills.',
+        'price': 65000,
+        'previous_price': 75000,
+        'show_previous_price': True,
+        'image_width': 900,
+        'image_height': 900,
+        'tag': 'Christmas offer',
+        'orderable': True,
+        'note': 'Available on a pre-order basis. Delivery is not included in the price.',
+        'includes': [
+            'Critical Thinking for Kids',
+            'Artificial Intelligence & Machine Learning for Kids',
+            'Money Smart Kids',
+        ],
+        'intro': 'Three Mindset Coders books in one bundle, for curious young minds who love to think, ask questions and try new ideas. The bundle is available on a pre-order basis. Delivery is not included in the price.',
+        'sections': [
+            {'heading': 'What is included', 'items': [
+                'Critical Thinking for Kids.',
+                'Artificial Intelligence & Machine Learning for Kids.',
+                'Money Smart Kids.',
+            ]},
+        ],
+        'closing': 'Small minds. Big ideas. Future-ready skills.',
+    },
+    {
         'slug': 'science-experiments-for-kids',
         'name': '50 Fun Science Experiments for Kids',
         'tagline': 'Little Scientists. Big Discoveries. Endless Curiosity.',
@@ -1034,17 +1061,24 @@ PRODUCTS = [
     *[{
         **book,
         'is_book': True,
+        'orderable': True,
         'display_price': '{:,}'.format(book['price']),
         'display_previous_price': '{:,}'.format(book['previous_price']),
     } for book in SHOP_BOOKS],
-    {'name': "Byte's World / Coding Unplugged"},
-    {'name': 'Byte Thinks / AI Unplugged'},
-    {'name': 'RoboBOX'},
-    {'name': 'Robotics kits'},
-    {'name': 'STEAM learning kits'},
-    {'name': 'Teacher resources'},
-    {'name': 'Mission cards and other learning resources'},
+    {'name': "Byte's World / Coding Unplugged", 'orderable': False},
+    {'name': 'Byte Thinks / AI Unplugged', 'orderable': False},
+    {'name': 'RoboBOX', 'orderable': False},
+    {'name': 'Robotics kits', 'orderable': False},
+    {'name': 'STEAM learning kits', 'orderable': False},
+    {'name': 'Teacher resources', 'orderable': False},
+    {'name': 'Mission cards and other learning resources', 'orderable': False},
 ]
+
+# The products a customer can order through the order form: the books
+# in SHOP_BOOKS (the bundle first) and nothing else.
+ORDERABLE_PRODUCTS = list(SHOP_BOOKS)
+ORDERABLE_PRODUCTS_BY_SLUG = {p['slug']: p for p in ORDERABLE_PRODUCTS}
+
 
 def shop(request):
     products = [dict(product) for product in PRODUCTS]
@@ -1060,6 +1094,7 @@ def shop_product_detail(request, slug):
     if book is None:
         raise Http404
     product = dict(book)
+    product['orderable'] = True
     product['image_path'] = 'images/{}.jpg'.format(product['slug'])
     product['image_exists'] = finders.find(product['image_path']) is not None
     return render(request, 'shop_product_detail.html', {
