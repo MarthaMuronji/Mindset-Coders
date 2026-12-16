@@ -21,7 +21,7 @@
 <section class="home-section section-decor reveal" id="products">
     <div class="dot-grid dot-grid--section dot-grid--section-tr" aria-hidden="true"></div>
     <h2>Our products</h2>
-    <p class="section-subtitle">Online ordering is not open yet. For now, send us a message and we will help you.</p>
+    <p class="section-subtitle">Order the books and the bundle through the order form. For anything else, send us a message.</p>
     <div class="build-cards-grid">
         {% for product in products %}
         {% cycle 'reveal-delay-1' 'reveal-delay-2' 'reveal-delay-3' 'reveal-delay-4' 'reveal-delay-5' as delay silent %}
@@ -40,10 +40,12 @@
             <p>{{ product.tagline }}</p>
             {% if product.ages %}<p class="shop-book-ages">Ages: {{ product.ages }}</p>{% endif %}
             <p class="shop-book-price">
+                {% if product.note %}<p class="shop-book-note">{{ product.note }}</p>{% endif %}
                 {% if product.show_previous_price %}<del>UGX {{ product.display_previous_price }}</del><span class="shop-book-sr-only">Was UGX {{ product.display_previous_price }}, now UGX {{ product.display_price }}</span>{% endif %}
                 <strong>UGX {{ product.display_price }}</strong>
             </p>
             <div class="shop-book-actions">
+                {% if product.orderable %}<a href="{% url 'shop_order' %}?item={{ product.slug }}" class="btn btn-green btn-sm" data-umami-event="shop-order" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Order now</a>{% endif %}
                 <a href="{% url 'shop_product_detail' product.slug %}" class="btn btn-outline btn-sm" data-umami-event="view-book" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">View details</a>
                 <a href="{% url 'contact' %}?topic=products" class="btn btn-green btn-sm" data-umami-event="contact-products" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Ask about this</a>
             </div>

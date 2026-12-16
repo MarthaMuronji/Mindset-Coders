@@ -46,10 +46,16 @@ TEAM_ROLES = {
         'contactmessage.view_contactmessage',
         'contactmessage.change_contactmessage',
         'auditevent.manage_team',
+        'order.view_full_order',
+        'order.change_order',
+        'order.change_order_status',
+        'order.record_order_payment',
+        'order.change_order_delivery_fee',
         'auditevent.view_audit_log',
     ),
     'Registrations officer': (
         'registration.view_full_registration',
+        'order.view_full_order',
         'registration.record_payment',
         'contactmessage.view_contactmessage',
         'contactmessage.change_contactmessage',
@@ -57,6 +63,11 @@ TEAM_ROLES = {
     'Finance': (
         'registration.view_finance_fields',
         'registration.record_payment',
+        'order.view_full_order',
+        'order.change_order',
+        'order.change_order_status',
+        'order.record_order_payment',
+        'order.change_order_delivery_fee',
     ),
     'Facilitator': (
         'registration.view_roster',

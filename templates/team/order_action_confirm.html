@@ -1,0 +1,28 @@
+{% extends "team/base.html" %}
+
+{% block content %}
+  <div class="team-heading">
+    <a class="team-back-link" href="{% url 'team_order_detail' order.pk %}">Back to order</a>
+    <h1>{{ action_title }}</h1>
+    <p>{{ order.reference }} · Total: UGX {{ order.total }} · {{ order.get_payment_status_display }}</p>
+  </div>
+  <section class="team-panel">
+    <p>Confirm that payment for this order has been received.</p>
+    <form method="post" class="team-form">
+      {% csrf_token %}
+      <input type="hidden" name="confirmed" value="true">
+      {% for field in form %}
+        <div class="team-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="team-errors" role="alert">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      {% if form.non_field_errors %}<div class="team-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="team-filter-actions">
+        <button class="btn btn-primary" type="submit">Confirm mark paid</button>
+        <a class="btn btn-outline" href="{% url 'team_order_detail' order.pk %}">Go back</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

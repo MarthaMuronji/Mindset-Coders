@@ -1,0 +1,93 @@
+{% extends "team/base.html" %}
+
+{% block content %}
+  <div class="team-heading">
+    <a class="team-back-link" href="{% url 'team_home' %}">Team home</a>
+    <h1>Shop orders</h1>
+    <p>New orders appear first.</p>
+  </div>
+  <section class="team-counts" aria-label="Shop order counts">
+    <div><span>New</span><strong>{{ counts.new }}</strong></div>
+    <div><span>Unpaid</span><strong>{{ counts.unpaid }}</strong></div>
+    <div><span>Paid</span><strong>{{ counts.paid }}</strong></div>
+  </section>
+  <form method="get" class="team-panel team-filters">
+    <div class="team-field">
+      <label for="filter-search">Search</label>
+      <input id="filter-search" type="search" name="q" value="{{ search }}" placeholder="Name, phone or order number">
+    </div>
+    <div class="team-field">
+      <label for="filter-status">Order status</label>
+      <select id="filter-status" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="team-field">
+      <label for="filter-payment-status">Payment status</label>
+      <select id="filter-payment-status" name="payment_status">
+        <option value="">All payment statuses</option>
+        {% for value, label in payment_status_choices %}
+          <option value="{{ value }}" {% if payment_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="team-field">
+      <label for="filter-method">Payment method</label>
+      <select id="filter-method" name="method">
+        <option value="">All methods</option>
+        {% for value, label in method_choices %}
+          <option value="{{ value }}" {% if method == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="team-filter-actions">
+      <button class="btn btn-primary" type="submit">Apply filters</button>
+      <a class="btn btn-outline" href="{% url 'team_orders' %}">Clear</a>
+    </div>
+  </form>
+  {% if orders %}
+    <div class="team-registration-cards">
+      {% for order in orders %}
+        <article class="team-panel team-registration-card">
+          <div class="team-card-heading">
+            <h2><a href="{% url 'team_order_detail' order.pk %}">{{ order.reference }}</a></h2>
+            <span class="team-status team-status-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span>
+          </div>
+          <p>{{ order.name }} · {{ order.phone }}</p>
+          <p>{{ order.items_summary_text }}</p>
+          <p>Total: UGX {{ order.total }} · {{ order.get_fulfilment_display }}{% if order.fulfilment == 'deliver' %} · {{ order.get_delivery_zone_display }}{% endif %}</p>
+          <p>{{ order.get_payment_method_display }} · {{ order.get_status_display }}</p>
+          <p>Ordered: {{ order.created_at|date:"j M Y, g:i a" }}</p>
+        </article>
+      {% endfor %}
+    </div>
+    <div class="team-table-wrap">
+      <table class="team-table">
+        <thead><tr><th>Order</th><th>Name</th><th>Phone</th><th>Items</th><th>Total</th><th>Fulfilment</th><th>Payment</th><th>Payment status</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><a href="{% url 'team_order_detail' order.pk %}">{{ order.reference }}</a><small>{{ order.created_at|date:"j M Y, g:i a" }}</small></td>
+              <td>{{ order.name }}</td>
+              <td>{{ order.phone }}</td>
+              <td>{{ order.items_summary_text }}</td>
+              <td>UGX {{ order.total }}</td>
+              <td>{{ order.get_fulfilment_display }}{% if order.fulfilment == 'deliver' %}<small>{{ order.get_delivery_zone_display }}</small>{% endif %}</td>
+              <td>{{ order.get_payment_method_display }}</td>
+              <td><span class="team-status team-status-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span></td>
+              <td>{{ order.get_status_display }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <section class="team-panel team-empty">
+      <h2>No orders found</h2>
+      <p>Try changing your filters or search.</p>
+    </section>
+  {% endif %}
+{% endblock %}

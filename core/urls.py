@@ -1,7 +1,9 @@
 from django.http import HttpResponsePermanentRedirect
 from django.urls import path, reverse
 
+from . import orders
 from . import registration
+from . import team_orders
 from . import team
 from . import team_people
 from . import views
@@ -47,6 +49,8 @@ urlpatterns = [
     path('careers/apply/', views.careers_apply, name='careers_apply'),
     path('refund-policy/', views.refund_policy, name='refund_policy'),
     path('shop/', views.shop, name='shop'),
+    path('shop/order/', orders.shop_order, name='shop_order'),
+    path('shop/order/thanks/', orders.shop_order_thanks, name='shop_order_thanks'),
     path('shop/<slug:slug>/', views.shop_product_detail, name='shop_product_detail'),
     path('steam-experience/', views.steam_experience, name='steam_experience'),
     path('impact/', views.impact, name='impact'),
@@ -93,6 +97,9 @@ urlpatterns = [
         team.registration_action,
         name='team_registration_action',
     ),
+    path('team/orders/', team_orders.order_list, name='team_orders'),
+    path('team/orders/<int:pk>/', team_orders.order_detail, name='team_order_detail'),
+    path('team/orders/<int:pk>/actions/<slug:action>/', team_orders.order_action, name='team_order_action'),
     path('team/messages/', team.message_list, name='team_messages'),
     path(
         'team/messages/<int:pk>/follow-up/',

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Thank you for your order | Mindset Coders{% endblock %}
+{% block meta_title_og %}Thank you for your order | Mindset Coders{% endblock %}
+{% block meta_description %}Thank you for your order. Our team will contact you about your order and delivery.{% endblock %}
+{% block og_description %}Thank you for your order. Our team will contact you about your order and delivery.{% endblock %}
+
+{% block content %}
+
+<section class="about-hero reveal">
+    <h1>Thank you for your order</h1>
+    <p>Thank you for your order. Our team will contact you about your order and delivery.</p>
+    {% if order %}
+    <p>Order number: <strong>{{ reference }}</strong></p>
+    <ul>
+        {% for item in order.items.all %}
+        <li>{{ item.product_name }} x {{ item.quantity }}: UGX {{ item.line_total }}</li>
+        {% endfor %}
+    </ul>
+    <p>Total: <strong>{{ total_text }}</strong></p>
+    {% endif %}
+</section>
+
+{% if order %}
+<section class="home-section reveal">
+    {% if show_kcb %}
+    <p>To pay by KCB Merchant Pay, use merchant code <strong>{{ kcb_code }}</strong>. Please pay {{ total_text }} for order {{ reference }}. Please pay from the phone number you gave us.</p>
+    {% elif show_kacyber %}
+    <p>Payment is made on the provider page. Please pay {{ total_text }} for order {{ reference }}. We confirm your payment ourselves after you pay.</p>
+    <p><a href="{{ kacyber_link }}" class="btn btn-green" data-umami-event="kacyber-pay" data-umami-event-from="shop-order-thanks">Pay with Kacyber</a></p>
+    {% elif order.payment_method == 'cash_on_delivery' %}
+    <p>You will pay in cash when your books are delivered. Delivery within Kampala only. We will confirm the delivery fee by phone.</p>
+    {% endif %}
+    {% if show_fallback %}
+    <p>We will send you the payment details when we call to confirm.</p>
+    {% endif %}
+    {% if show_online_note %}
+    <p>Your order is confirmed once we receive your payment.</p>
+    {% endif %}
+</section>
+
+<section class="home-section reveal">
+    <h2>What happens next</h2>
+    <p>We will call you to confirm your order, your delivery details and the delivery fee.</p>
+    <p>Your books are printed and packed within two days of confirmation.</p>
+    {% if order.fulfilment == 'deliver' %}
+    <p>We will deliver your books to the address you gave us.</p>
+    {% if show_outside_note %}
+    <p>Orders outside Kampala are sent once your payment is received.</p>
+    {% endif %}
+    {% else %}
+    <p>You can collect your books free of charge at {{ office_address }}, Kampala.</p>
+    {% endif %}
+    <p>Questions? {% include 'includes/contact_links.html' with event_from='shop-order-thanks' %}, Monday to Saturday, 8:00 am to 6:00 pm.</p>
+</section>
+{% else %}
+<section class="home-section reveal">
+    <p>We could not find that order. Please contact us and we will help you.</p>
+</section>
+{% endif %}
+
+<script>
+    window.addEventListener('load', function () {
+        if (window.umami) {
+            window.umami.track('shop-order-form-sent');
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "team/base.html" %}
+
+{% block content %}
+  <div class="team-heading">
+    <a class="team-back-link" href="{% url 'team_orders' %}">Shop orders</a>
+    <h1>{{ order.reference }}</h1>
+    <span class="team-status team-status-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span>
+  </div>
+  <section class="team-panel">
+    <h2>Contact</h2>
+    <dl class="team-details">
+      <dt>Name</dt><dd>{{ order.name }}</dd>
+      <dt>Phone</dt><dd>{{ order.phone }}</dd>
+      <dt>Email</dt><dd><a href="mailto:{{ order.email }}">{{ order.email }}</a></dd>
+      <dt>Ordered</dt><dd>{{ order.created_at|date:"j M Y, g:i a" }}</dd>
+      <dt>Consent recorded</dt><dd>{% if order.consent %}Yes{% else %}No{% endif %}</dd>
+    </dl>
+    {% if phone_tel %}
+      <div class="team-phone-actions">
+        <a class="btn btn-primary" href="tel:{{ phone_tel }}">Call</a>
+        <a class="btn btn-outline" href="https://wa.me/{{ phone_whatsapp }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      </div>
+    {% endif %}
+  </section>
+  <section class="team-panel">
+    <h2>Order</h2>
+    <ul>
+      {% for item in order.items.all %}
+      <li>{{ item.product_name }} x {{ item.quantity }}: UGX {{ item.line_total }} (UGX {{ item.unit_price }} each)</li>
+      {% endfor %}
+    </ul>
+    <dl class="team-details">
+      <dt>Total</dt><dd>UGX {{ order.total }}</dd>
+      <dt>Fulfilment</dt><dd>{{ order.get_fulfilment_display }}</dd>
+      {% if order.fulfilment == 'deliver' %}
+      <dt>Delivery</dt><dd>{{ order.get_delivery_zone_display }}</dd>
+      <dt>Area</dt><dd>{{ order.delivery_area }}</dd>
+      <dt>Street or landmark</dt><dd>{{ order.delivery_address }}</dd>
+      <dt>Rider phone</dt><dd>{{ order.delivery_phone }}</dd>
+      {% endif %}
+      {% if order.note %}<dt>Note from customer</dt><dd>{{ order.note }}</dd>{% endif %}
+    </dl>
+    {% if delivery_phone_tel %}
+      <div class="team-phone-actions">
+        <span>Rider:</span>
+        <a class="btn btn-primary" href="tel:{{ delivery_phone_tel }}">Call rider</a>
+        <a class="btn btn-outline" href="https://wa.me/{{ delivery_phone_whatsapp }}" target="_blank" rel="noopener noreferrer">WhatsApp rider</a>
+      </div>
+    {% endif %}
+  </section>
+  <section class="team-panel">
+    <h2>Payment</h2>
+    <dl class="team-details">
+      <dt>Payment method</dt><dd>{{ order.get_payment_method_display }}</dd>
+      <dt>Payment status</dt><dd>{{ order.get_payment_status_display }}</dd>
+      <dt>Paid at</dt><dd>{{ order.paid_at|date:"j M Y, g:i a"|default:"Not recorded" }}</dd>
+      <dt>Marked paid by</dt><dd>{{ order.paid_by|default:"Not recorded" }}</dd>
+      <dt>Delivery fee</dt><dd>{% if order.delivery_fee is not None %}UGX {{ order.delivery_fee }}{% else %}Not set{% endif %}</dd>
+    </dl>
+    {% if can_fee %}
+      <form method="post" class="team-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delivery_fee">
+        <div class="team-field">
+          <label for="delivery-fee">Delivery fee (UGX)</label>
+          <input id="delivery-fee" type="number" min="0" step="1" name="delivery_fee" value="{{ order.delivery_fee|default:'' }}">
+        </div>
+        <button class="btn btn-outline" type="submit">Save delivery fee</button>
+      </form>
+    {% endif %}
+    <h3>Internal note</h3>
+    {% if can_change %}
+      <form method="post" class="team-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="note">
+        <label for="payment-note">Internal note</label>
+        <textarea id="payment-note" name="payment_note" rows="4">{{ order.payment_note }}</textarea>
+        <button class="btn btn-outline" type="submit">Save note</button>
+      </form>
+    {% else %}
+      <p class="team-note">{{ order.payment_note|default:"No note" }}</p>
+    {% endif %}
+    {% if can_pay and order.payment_status != 'paid' %}
+      <h3>Payment actions</h3>
+      <form method="post" action="{% url 'team_order_action' order.pk 'paid' %}">
+        {% csrf_token %}<button class="btn btn-primary" type="submit">Mark paid</button>
+      </form>
+    {% endif %}
+  </section>
+  {% if can_change %}
+  <section class="team-panel">
+    <h2>Status</h2>
+    <p>Current status: {{ order.get_status_display }}</p>
+    <div class="team-action-links">
+      {% for value, label in status_choices %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="status">
+          <input type="hidden" name="status" value="{{ value }}">
+          <button class="btn btn-outline" type="submit">{{ label }}</button>
+        </form>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}
