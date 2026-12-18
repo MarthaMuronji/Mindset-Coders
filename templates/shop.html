@@ -27,7 +27,7 @@
         {% cycle 'reveal-delay-1' 'reveal-delay-2' 'reveal-delay-3' 'reveal-delay-4' 'reveal-delay-5' as delay silent %}
         <div class="build-card reveal {{ delay }}">
             {% if product.is_book %}
-            <div class="shop-book-tile-image">
+            <div class="shop-book-tile-image{% if product.image_fit %} shop-book-tile-image-{{ product.image_fit }}{% endif %}">
                 {% if product.image_exists %}
                 <img src="{% static product.image_path %}" alt="Cover of {{ product.name }} and an open page" width="{{ product.image_width }}" height="{{ product.image_height }}" loading="lazy" onerror="this.hidden=true; this.nextElementSibling.hidden=false">
                 <div class="logo-placeholder" hidden>Photo coming soon</div>
@@ -39,15 +39,17 @@
             <h3><a class="shop-book-title" href="{% url 'shop_product_detail' product.slug %}">{{ product.name }}</a></h3>
             <p>{{ product.tagline }}</p>
             {% if product.ages %}<p class="shop-book-ages">Ages: {{ product.ages }}</p>{% endif %}
+            {% if product.note %}<p class="shop-book-note">{{ product.note }}</p>{% endif %}
             <p class="shop-book-price">
-                {% if product.note %}<p class="shop-book-note">{{ product.note }}</p>{% endif %}
                 {% if product.show_previous_price %}<del>UGX {{ product.display_previous_price }}</del><span class="shop-book-sr-only">Was UGX {{ product.display_previous_price }}, now UGX {{ product.display_price }}</span>{% endif %}
                 <strong>UGX {{ product.display_price }}</strong>
             </p>
             <div class="shop-book-actions">
-                {% if product.orderable %}<a href="{% url 'shop_order' %}?item={{ product.slug }}" class="btn btn-green btn-sm" data-umami-event="shop-order" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Order now</a>{% endif %}
-                <a href="{% url 'shop_product_detail' product.slug %}" class="btn btn-outline btn-sm" data-umami-event="view-book" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">View details</a>
-                <a href="{% url 'contact' %}?topic=products" class="btn btn-green btn-sm" data-umami-event="contact-products" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Ask about this</a>
+                {% if product.orderable %}<a href="{% url 'shop_order' %}?item={{ product.slug }}" class="btn btn-green btn-sm shop-book-action-primary" data-add-to-cart="{{ product.slug }}" data-umami-event="add-to-cart" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Add to cart</a>{% endif %}
+                <div class="shop-book-actions-secondary">
+                    <a href="{% url 'shop_product_detail' product.slug %}" class="btn btn-outline btn-sm" data-umami-event="view-book" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">View details</a>
+                    <a href="{% url 'contact' %}?topic=products" class="btn btn-outline btn-sm" data-umami-event="contact-products" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Ask about this</a>
+                </div>
             </div>
             {% else %}
             <div class="logo-placeholder">Photo coming soon</div>
@@ -74,4 +76,11 @@
     </div>
 </section>
 
+{% include 'includes/cart_data.html' with cart_products=cart_products %}
+{% include 'includes/cart_button.html' %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/cart.js' %}" defer></script>
 {% endblock %}

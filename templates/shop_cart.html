@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Your cart | Mindset Coders{% endblock %}
+{% block meta_title_og %}Your cart | Mindset Coders{% endblock %}
+{% block meta_description %}Review the books in your cart, then go to the order form to tell us how to reach you.{% endblock %}
+{% block og_description %}Review the books in your cart, then go to the order form to tell us how to reach you.{% endblock %}
+
+{% block content %}
+
+<section class="about-hero reveal">
+    <span class="badge"><a href="{% url 'shop' %}">Shop</a></span>
+    <h1>Your cart</h1>
+    <p>Check your books, then go to the order form. Our team will call to confirm your order and delivery.</p>
+</section>
+
+<section class="home-section reveal">
+    <div class="cart-page">
+        <noscript>
+            <p class="cart-note">Your browser has JavaScript turned off, so this page cannot show your cart. You can order one item at a time through the order form. <a href="{% url 'shop_order' %}">Open the order form</a></p>
+        </noscript>
+
+        <div class="cart-layout">
+            <div>
+                <div id="cart-empty" class="cart-empty" hidden>
+                    <p>Your cart is empty.</p>
+                    <a href="{% url 'shop' %}" class="btn btn-green" data-umami-event="cart-continue" data-umami-event-from="shop-cart">Continue shopping</a>
+                </div>
+                <div id="cart-lines" class="cart-lines" hidden></div>
+            </div>
+
+            <div id="cart-summary-wrap" class="cart-summary" hidden>
+                <h2>Subtotal</h2>
+                <p class="cart-summary-total"><strong id="cart-subtotal">UGX 0</strong></p>
+                <p class="cart-note">Delivery is not included. We confirm the delivery fee by phone.</p>
+                <a href="{% url 'shop_order' %}" class="btn btn-green cart-checkout" data-umami-event="cart-checkout" data-umami-event-from="shop-cart">Checkout</a>
+                <a href="{% url 'shop' %}" class="btn btn-outline cart-continue" data-umami-event="cart-continue" data-umami-event-from="shop-cart">Continue shopping</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'includes/cart_data.html' %}
+{% include 'includes/cart_button.html' %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/cart.js' %}" defer></script>
+{% endblock %}

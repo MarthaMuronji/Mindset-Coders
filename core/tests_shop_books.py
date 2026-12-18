@@ -7,7 +7,7 @@ from django.test import SimpleTestCase
 from django.urls import reverse
 from django.utils.html import escape
 
-from .views import SHOP_BOOKS
+from .views import PRODUCTS, SHOP_BOOKS
 
 
 def book_tile_html(shop_html, slug):
@@ -217,6 +217,30 @@ class ShopBooksTests(SimpleTestCase):
                     reverse('shop_product_detail', kwargs={'slug': book['slug']})
                 )
                 self.assertContains(detail, event_attributes)
+
+    def test_each_orderable_tile_has_one_add_to_cart_in_shared_actions(self):
+        shop = self.client.get(reverse('shop')).content.decode()
+        for book in SHOP_BOOKS:
+            with self.subTest(slug=book['slug']):
+                tile = book_tile_html(shop, book['slug'])
+                self.assertEqual(tile.count('>Add to cart</a>'), 1)
+                actions = tile[tile.index('class="shop-book-actions"'):]
+                self.assertIn('shop-book-actions-secondary', actions)
+                self.assertIn('>View details</a>', actions)
+                self.assertIn('>Ask about this</a>', actions)
+                self.assertLess(actions.index('>Add to cart</a>'), actions.index('>View details</a>'))
+                self.assertLess(actions.index('>View details</a>'), actions.index('>Ask about this</a>'))
+        older = [product for product in PRODUCTS if not product.get('orderable')]
+        self.assertEqual(len(older), 7)
+        grid = shop.split('id="products"')[1]
+        for product in older:
+            with self.subTest(older=product['name']):
+                card = next(
+                    c for c in grid.split('<div class="build-card')
+                    if escape(product['name']) in c
+                )
+                self.assertNotIn('Add to cart', card)
+                self.assertEqual(card.count('>Ask about this</a>'), 1)
 
     def test_book_tiles_have_view_details_links_and_older_tiles_do_not(self):
         shop_html = self.client.get(reverse('shop')).content.decode()

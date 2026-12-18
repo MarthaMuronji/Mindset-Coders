@@ -1,0 +1,13 @@
+{% load static %}
+<div id="cart-data" hidden data-cart-page="{% url 'shop_cart' %}">
+    {% for product in cart_products %}
+    <span data-cart-product
+          data-slug="{{ product.slug }}"
+          data-name="{{ product.name }}"
+          data-price="{{ product.price }}"
+          data-previous-price="{% if product.show_previous_price %}{{ product.previous_price }}{% endif %}"
+          data-url="{% url 'shop_product_detail' product.slug %}"
+          data-image="{% if product.image_exists %}{% static product.image_path %}{% endif %}"></span>
+    {% endfor %}
+</div>
+<p class="shop-book-sr-only" id="cart-live" role="status" aria-live="polite"></p>

@@ -1,0 +1,5 @@
+<a href="{% url 'shop_cart' %}" id="cart-button" class="cart-fab" aria-label="Cart, empty" hidden data-umami-event="cart-open" data-umami-event-from="{{ request.resolver_match.url_name|default:'shop' }}">
+    <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+    <span>Cart</span>
+    <span class="cart-fab-count" id="cart-count">0</span>
+</a>

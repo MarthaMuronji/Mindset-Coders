@@ -49,6 +49,7 @@ urlpatterns = [
     path('careers/apply/', views.careers_apply, name='careers_apply'),
     path('refund-policy/', views.refund_policy, name='refund_policy'),
     path('shop/', views.shop, name='shop'),
+    path('shop/cart/', views.shop_cart, name='shop_cart'),
     path('shop/order/', orders.shop_order, name='shop_order'),
     path('shop/order/thanks/', orders.shop_order_thanks, name='shop_order_thanks'),
     path('shop/<slug:slug>/', views.shop_product_detail, name='shop_product_detail'),

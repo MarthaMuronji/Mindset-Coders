@@ -19,8 +19,12 @@
         <strong>UGX {{ display_price }}</strong>
     </p>
     {% if product.note %}<p>{{ product.note }}</p>{% endif %}
-    {% if product.orderable %}<a href="{% url 'shop_order' %}?item={{ product.slug }}" class="btn btn-green" data-umami-event="shop-order" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Order now</a>{% endif %}
-    <a href="{% url 'contact' %}?topic=products" class="btn btn-green" data-umami-event="contact-products" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Ask about this</a>
+    <div class="shop-book-actions shop-book-actions-detail">
+        {% if product.orderable %}<a href="{% url 'shop_order' %}?item={{ product.slug }}" class="btn btn-green shop-book-action-primary" data-add-to-cart="{{ product.slug }}" data-umami-event="add-to-cart" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Add to cart</a>{% endif %}
+        <div class="shop-book-actions-secondary">
+            <a href="{% url 'contact' %}?topic=products" class="btn btn-outline" data-umami-event="contact-products" data-umami-event-from="shop" data-umami-event-product="{{ product.name }}">Ask about this</a>
+        </div>
+    </div>
 </section>
 
 <section class="home-section shop-book-detail reveal">
@@ -48,4 +52,10 @@
         <p>{{ product.closing }}</p>
     </section>
 </section>
+
+{% include 'includes/cart_button.html' %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/cart.js' %}" defer></script>
 {% endblock %}

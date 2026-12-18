@@ -22,7 +22,7 @@
             {% endfor %}
         {% endif %}
 
-        <form method="post" novalidate>
+        <form class="shop-order-form" method="post" novalidate>
             {% csrf_token %}
             <input type="hidden" name="form_timestamp" value="{{ form_timestamp }}">
             <input type="hidden" name="submission_token" value="{{ submission_token }}">
@@ -30,15 +30,23 @@
 
             <fieldset class="form-group">
                 <legend>Your books</legend>
-                {% for product in products %}
-                <div class="form-group">
-                    <label for="quantity-{{ product.slug }}">{{ product.name }}</label>
-                    <p class="field-hint">UGX {{ product.display_price }}{% if product.show_previous_price %} <del>UGX {{ product.display_previous_price }}</del>{% endif %}</p>
-                    {% if product.note %}<p class="field-hint">{{ product.note }}</p>{% endif %}
-                    <input type="number" min="0" max="10" step="1" name="quantity_{{ product.slug }}" id="quantity-{{ product.slug }}" value="{{ product.quantity_value }}" data-price="{{ product.price }}" data-quantity-input>
+                <div id="order-summary" class="order-summary-card" hidden>
+                    <h2>Your order</h2>
+                    <ul id="order-summary-lines" class="order-summary-lines"></ul>
+                    <p class="shop-order-total">Total: <strong id="order-total">UGX 0</strong></p>
+                    <a href="{% url 'shop_cart' %}" class="btn btn-outline btn-sm" data-umami-event="cart-change" data-umami-event-from="shop-order">Change</a>
                 </div>
-                {% endfor %}
-                <p class="shop-order-total">Total: <strong id="order-total">UGX 0</strong></p>
+                <div id="cart-hidden-fields"></div>
+                <noscript>
+                    {% for product in products %}
+                    <div class="form-group">
+                        <label for="quantity-{{ product.slug }}">{{ product.name }}</label>
+                        <p class="field-hint">{% if product.show_previous_price %}<del>UGX {{ product.display_previous_price }}</del> {% endif %}UGX {{ product.display_price }}</p>
+                        {% if product.note %}<p class="field-hint">{{ product.note }}</p>{% endif %}
+                        <input type="number" min="0" max="10" step="1" name="quantity_{{ product.slug }}" id="quantity-{{ product.slug }}" value="{{ product.quantity_value }}" data-price="{{ product.price }}" data-quantity-input>
+                    </div>
+                    {% endfor %}
+                </noscript>
                 <p class="field-hint">Delivery is not included. We confirm the delivery fee by phone.</p>
             </fieldset>
 
@@ -230,4 +238,11 @@
     </div>
 </section>
 
+{% include 'includes/cart_data.html' with cart_products=products %}
+{% include 'includes/cart_button.html' %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/cart.js' %}" defer></script>
 {% endblock %}

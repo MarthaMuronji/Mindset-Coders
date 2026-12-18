@@ -181,7 +181,7 @@ def team_home(request):
     can_manage_team = _allowed(request, 'core.manage_team')
     can_view_audit = _allowed(request, 'core.view_audit_log')
     is_owner = request.user.groups.filter(name='Owner').exists()
-    if not any((can_view_registrations, can_view_messages, can_view_roster, can_manage_team, can_view_audit, _allowed(request, 'core.view_order'), _allowed(request, 'core.view_full_order'))):
+    if not any((can_view_registrations, can_view_messages, can_view_roster, can_manage_team, can_view_audit, _allowed(request, 'core.view_full_order'))):
         return _deny_or_login(request)
     return render(request, 'team/home.html', {
         'page_title': 'Team home',
@@ -190,7 +190,7 @@ def team_home(request):
         'can_view_messages': can_view_messages,
         'can_manage_team': can_manage_team,
         'can_view_audit': can_view_audit,
-        'can_view_orders': (_allowed(request, 'core.view_order') or _allowed(request, 'core.view_full_order')),
+        'can_view_orders': _allowed(request, 'core.view_full_order'),
         'new_order_count': _new_order_count(),
         'is_owner': is_owner,
     })
