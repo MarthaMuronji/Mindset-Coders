@@ -264,16 +264,16 @@ class ShopOrderFormTests(TestCase):
 
 
 class ShopProductOrderableTests(TestCase):
-    def test_orderable_products_show_order_now_and_older_do_not(self):
+    def test_orderable_products_show_add_to_cart_and_older_do_not(self):
         shop = self.client.get(reverse('shop')).content.decode()
         for product in ORDERABLE_PRODUCTS:
             with self.subTest(slug=product['slug']):
                 self.assertIn('/shop/order/?item={}'.format(product['slug']), shop)
-                self.assertContains(self.client.get(reverse('shop_product_detail', kwargs={'slug': product['slug']})), 'Order now')
+                self.assertContains(self.client.get(reverse('shop_product_detail', kwargs={'slug': product['slug']})), 'Add to cart')
         older = [p for p in PRODUCTS if not p.get('orderable')]
         self.assertEqual(len(older), 7)
         for product in older:
-            self.assertNotIn('Order now', product['name'])
+            self.assertNotIn('Add to cart', product['name'])
 
     def test_bundle_first_with_price_tag_and_crossed_previous(self):
         shop = self.client.get(reverse('shop')).content.decode()

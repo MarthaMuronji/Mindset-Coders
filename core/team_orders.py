@@ -13,10 +13,7 @@ from .team import _allowed, _deny_or_login, _phone_tel, _phone_whatsapp, private
 
 
 def _can_view(request):
-    return (
-        _allowed(request, 'core.view_order')
-        or _allowed(request, 'core.view_full_order')
-    )
+    return _allowed(request, 'core.view_full_order')
 
 
 def _can_change(request):
@@ -125,10 +122,14 @@ def order_detail(request, pk):
                 order.delivery_fee = None
             else:
                 try:
-                    order.delivery_fee = int(raw)
+                    fee = int(raw)
                 except ValueError:
                     messages.error(request, 'Please enter a delivery fee in whole Uganda shillings.')
                     return redirect('team_order_detail', pk=order.pk)
+                if fee < 0:
+                    messages.error(request, 'Please enter a delivery fee of zero or more.')
+                    return redirect('team_order_detail', pk=order.pk)
+                order.delivery_fee = fee
             order.save(update_fields=['delivery_fee'])
             record_audit_event(
                 'order_delivery_fee_set', user=request.user,

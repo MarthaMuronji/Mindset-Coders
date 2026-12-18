@@ -876,8 +876,9 @@ SHOP_BOOKS = [
         'price': 65000,
         'previous_price': 75000,
         'show_previous_price': True,
-        'image_width': 900,
-        'image_height': 900,
+        'image_width': 766,
+        'image_height': 381,
+        'image_fit': 'contain',
         'tag': 'Christmas offer',
         'orderable': True,
         'note': 'Available on a pre-order basis. Delivery is not included in the price.',
@@ -1086,7 +1087,33 @@ def shop(request):
         if product.get('is_book'):
             product['image_path'] = 'images/{}.jpg'.format(product['slug'])
             product['image_exists'] = finders.find(product['image_path']) is not None
-    return render(request, 'shop.html', {'products': products})
+    return render(request, 'shop.html', {
+        'products': products,
+        'cart_products': shop_cart_products(),
+    })
+
+
+def shop_cart_products():
+    """The orderable products with the names, prices and images the cart shows.
+
+    The cart in the browser keeps only a slug and a quantity, so every price
+    the visitor sees comes from here.
+    """
+    products = []
+    for product in ORDERABLE_PRODUCTS:
+        item = dict(product)
+        item['image_path'] = 'images/{}.jpg'.format(product['slug'])
+        item['image_exists'] = finders.find(item['image_path']) is not None
+        item['display_price'] = '{:,}'.format(product['price'])
+        item['display_previous_price'] = '{:,}'.format(product['previous_price'])
+        products.append(item)
+    return products
+
+
+def shop_cart(request):
+    return render(request, 'shop_cart.html', {
+        'cart_products': shop_cart_products(),
+    })
 
 
 def shop_product_detail(request, slug):

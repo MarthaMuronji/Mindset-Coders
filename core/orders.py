@@ -11,6 +11,7 @@ the payment before marking the order paid.
 from datetime import timedelta
 import json
 import logging
+import os
 import secrets
 import urllib.error
 import urllib.request
@@ -77,24 +78,8 @@ def _validate_payment(values):
         raise ValueError('Please choose how you will pay.')
 
 
-def _offered_methods(fulfilment, zone):
-    methods = []
-    if _kcb_code():
-        methods.append('kcb_merchant_pay')
-    if _kacyber_link():
-        methods.append('kacyberpay')
-    if fulfilment == 'deliver' and zone == 'kampala':
-        methods.append('cash_on_delivery')
-    return methods
-
-
 def _order_products():
-    products = []
-    for product in views.ORDERABLE_PRODUCTS:
-        item = dict(product)
-        item['display_price'] = '{:,}'.format(product['price'])
-        products.append(item)
-    return products
+    return [dict(product) for product in views.shop_cart_products()]
 
 
 class ShopOrderForm(forms.Form):
@@ -285,8 +270,9 @@ def _signed_reference(order):
 
 
 def _redirect_to_thanks(order):
-    query = 'ref={}'.format(signing.Signer(salt=THANKS_SALT).sign(str(order.pk)))
-    return redirect('{}?{}'.format(reverse('shop_order_thanks'), query))
+    return redirect('{}?ref={}'.format(
+        reverse('shop_order_thanks'), _signed_reference(order)
+    ))
 
 
 def _build_order_text(order, team_url):
@@ -358,7 +344,6 @@ def send_order_notification(order, team_url):
 
 
 def _env(name):
-    import os
     return os.environ.get(name, '').strip()
 
 
@@ -443,8 +428,6 @@ def shop_order(request):
         submission_token = secrets.token_urlsafe(32)
         form = ShopOrderForm()
     preselected = request.GET.get('item', '')
-    if request.method == 'GET' and preselected in views.ORDERABLE_PRODUCTS_BY_SLUG:
-        preselected_quantity = preselected
     bound_quantities = {}
     if request.method == 'POST':
         for product in views.ORDERABLE_PRODUCTS:
@@ -462,9 +445,6 @@ def shop_order(request):
         'form_timestamp': form_timestamp,
         'submission_token': submission_token,
         'products': order_products,
-        'preselected': preselected if preselected in views.ORDERABLE_PRODUCTS_BY_SLUG else '',
-        'bound_quantities': bound_quantities,
-        'is_bound_post': request.method == 'POST',
         'kcb_available': bool(_kcb_code()),
         'kacyber_available': bool(_kacyber_link()),
     })
@@ -486,6 +466,14 @@ def shop_order_thanks(request):
         'order': order,
         'reference': order.reference if order else '',
         'total_text': 'UGX {:,}'.format(order.total) if order else '',
+        'items': [
+            {
+                'name': item.product_name,
+                'quantity': item.quantity,
+                'total_text': 'UGX {:,}'.format(item.line_total),
+            }
+            for item in order.items.all()
+        ] if order else [],
         'show_kcb': show_kcb,
         'kcb_code': _kcb_code() if show_kcb else '',
         'show_kacyber': show_kacyber,
