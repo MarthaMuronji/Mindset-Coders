@@ -128,8 +128,8 @@
                     </label>
                     {% endfor %}
                 </div>
-                <p class="field-hint" id="payment-note" hidden></p>
             </fieldset>
+            <p class="field-hint" id="payment-unavailable" hidden>Online payment details are being set up. Please <a href="{% url 'contact' %}?topic=products#contact-form" data-umami-event="contact-products" data-umami-event-from="shop-order">contact us</a> to place this order.</p>
 
             <div class="form-group">
                 <label for="{{ form.consent.id_for_label }}" class="consent-label">{{ form.consent }} {{ form.consent.label }}</label>
@@ -169,7 +169,9 @@
                 var zoneInputs = document.querySelectorAll('input[name="delivery_zone"]');
                 var areaInput = document.getElementById('{{ form.delivery_area.id_for_label }}');
                 var addressInput = document.getElementById('{{ form.delivery_address.id_for_label }}');
-                var paymentNote = document.getElementById('payment-note');
+                var paymentGroup = document.getElementById('payment-method-group');
+                var paymentUnavailable = document.getElementById('payment-unavailable');
+                var submitButton = document.querySelector('.contact-form-wrap form button[type="submit"]');
                 function selectedValue(inputs) {
                     for (var i = 0; i < inputs.length; i += 1) {
                         if (inputs[i].checked) return inputs[i].value;
@@ -193,10 +195,10 @@
                         var radio = label.querySelector('input[type="radio"]');
                         if (radio && !visible && radio.checked) radio.checked = false;
                     });
-                    paymentNote.hidden = shown !== 0;
-                    if (shown === 0) {
-                        paymentNote.textContent = 'We will send you the payment details when we call to confirm.';
-                    }
+                    var unavailable = shown === 0;
+                    paymentGroup.hidden = unavailable;
+                    paymentUnavailable.hidden = !unavailable;
+                    if (submitButton) submitButton.disabled = unavailable;
                 }
                 fulfilmentInputs.forEach(function (input) { input.addEventListener('change', updatePaymentChoices); });
                 zoneInputs.forEach(function (input) { input.addEventListener('change', updatePaymentChoices); });
@@ -204,13 +206,12 @@
 
                 var form = document.querySelector('.contact-form-wrap form');
                 if (form) {
-                    var submitButton = form.querySelector('button[type="submit"]');
                     if (submitButton) {
                         var defaultLabel = submitButton.textContent;
                         var isSubmitting = false;
                         function resetButton() {
                             isSubmitting = false;
-                            submitButton.disabled = false;
+                            submitButton.disabled = paymentGroup.hidden;
                             submitButton.textContent = defaultLabel;
                             submitButton.removeAttribute('aria-busy');
                         }

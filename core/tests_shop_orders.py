@@ -169,6 +169,26 @@ class ShopOrderFormTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Order.objects.count(), 0)
 
+    @override_settings(SHOP_KCB_MERCHANT_CODE='', SHOP_KACYBERPAY_LINK='')
+    def test_fulfilment_without_payment_shows_contact_message_and_disables_submit(self):
+        response = self.client.get(reverse('shop_order'))
+        self.assertContains(response, 'id="payment-unavailable" hidden')
+        self.assertContains(
+            response,
+            'Online payment details are being set up. Please <a href="/contact/?topic=products#contact-form"',
+        )
+        self.assertContains(response, '>contact us</a> to place this order.')
+        for overrides in (
+            {'fulfilment': 'collect', 'delivery_zone': '', 'delivery_area': '', 'delivery_address': ''},
+            {'delivery_zone': 'outside'},
+        ):
+            with self.subTest(overrides=overrides):
+                payload = _post(payment_method='', **overrides)
+                response = self.client.post(reverse('shop_order'), payload)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(Order.objects.count(), 0)
+                self.assertContains(response, 'Please choose how you will pay.')
+
     @override_settings(**BOTH)
     def test_thank_you_url_has_no_personal_data(self):
         with mock.patch('core.orders.send_order_notification'):

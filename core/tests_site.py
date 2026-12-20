@@ -158,7 +158,7 @@ class HeaderAndSocialSiteTests(SimpleTestCase):
         bundle_end = product_section.index('</a>', bundle_index)
         bundle_tile = product_section[bundle_index:bundle_end]
 
-        self.assertIn('href="/contact/?topic=products"', bundle_tile)
+        self.assertIn('href="/shop/21st-century-skills-book-bundle/"', bundle_tile)
         self.assertIn('data-umami-event="contact-products"', bundle_tile)
         self.assertIn('data-umami-event-from="home"', bundle_tile)
         self.assertIn(
