@@ -24,7 +24,10 @@
 {% if order %}
 <section class="home-section reveal">
     {% if show_kcb %}
-    <p>To pay by KCB Merchant Pay, use merchant code <strong>{{ kcb_code }}</strong>. Please pay {{ total_text }} for order {{ reference }}. Please pay from the phone number you gave us.</p>
+    <p>To pay by KCB Merchant Pay, use merchant code <strong>{{ kcb_code }}</strong>{% if kcb_merchant_name %} at <strong>{{ kcb_merchant_name }}</strong>{% endif %}. Please pay {{ total_text }} for order {{ reference }}. Please pay from the phone number you gave us.</p>
+    {% if kcb_pay_instructions %}
+    <p>{{ kcb_pay_instructions|linebreaksbr }}</p>
+    {% endif %}
     {% elif show_kacyber %}
     <p>Payment is made on the provider page. Please pay {{ total_text }} for order {{ reference }}. We confirm your payment ourselves after you pay.</p>
     <p><a href="{{ kacyber_link }}" class="btn btn-green" data-umami-event="kacyber-pay" data-umami-event-from="shop-order-thanks">Pay with Kacyber</a></p>

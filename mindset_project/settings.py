@@ -63,6 +63,12 @@ STEAM_EXPERIENCE_PUBLIC = os.environ.get('STEAM_EXPERIENCE_PUBLIC', 'False') == 
 # Shop checkout. Each stays empty until the team sets it in the environment,
 # so an unfinished setting simply hides that choice.
 SHOP_KCB_MERCHANT_CODE = os.environ.get('SHOP_KCB_MERCHANT_CODE', '').strip()
+# The merchant name and the pay instructions show on the thank you page.
+# An empty value hides that part.
+SHOP_KCB_MERCHANT_NAME = os.environ.get('SHOP_KCB_MERCHANT_NAME', '').strip()
+SHOP_KCB_PAY_INSTRUCTIONS = os.environ.get(
+    'SHOP_KCB_PAY_INSTRUCTIONS', ''
+).strip()
 SHOP_KACYBERPAY_LINK = os.environ.get('SHOP_KACYBERPAY_LINK', '').strip()
 ORDER_NOTIFY_EMAILS = _comma_separated_env('ORDER_NOTIFY_EMAILS')
 
