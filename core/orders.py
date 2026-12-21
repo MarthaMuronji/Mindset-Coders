@@ -56,6 +56,14 @@ def _kcb_code():
     return getattr(settings, 'SHOP_KCB_MERCHANT_CODE', '') or ''
 
 
+def _kcb_merchant_name():
+    return getattr(settings, 'SHOP_KCB_MERCHANT_NAME', '') or ''
+
+
+def _kcb_pay_instructions():
+    return getattr(settings, 'SHOP_KCB_PAY_INSTRUCTIONS', '') or ''
+
+
 def _kacyber_link():
     return getattr(settings, 'SHOP_KACYBERPAY_LINK', '') or ''
 
@@ -476,6 +484,8 @@ def shop_order_thanks(request):
         ] if order else [],
         'show_kcb': show_kcb,
         'kcb_code': _kcb_code() if show_kcb else '',
+        'kcb_merchant_name': _kcb_merchant_name() if show_kcb else '',
+        'kcb_pay_instructions': _kcb_pay_instructions() if show_kcb else '',
         'show_kacyber': show_kacyber,
         'kacyber_link': _kacyber_link() if show_kacyber else '',
         'show_fallback': fallback,

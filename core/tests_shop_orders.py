@@ -212,6 +212,32 @@ class ShopOrderFormTests(TestCase):
         self.assertContains(page, 'Your order is confirmed once we receive your payment.')
         self.assertContains(page, 'printed and packed within two days of confirmation')
 
+    @override_settings(**{**KCB, 'SHOP_KCB_MERCHANT_NAME': 'Test Merchant',
+                          'SHOP_KCB_PAY_INSTRUCTIONS': 'Dial *165# then choose 1.\nUse #4 to confirm.'})
+    def test_thank_you_kcb_shows_name_and_instructions_as_plain_text(self):
+        with mock.patch('core.orders.send_order_notification'):
+            response = self.client.post(reverse('shop_order'), _post(payment_method='kcb_merchant_pay'))
+        page = self.client.get(response['Location'])
+        self.assertContains(page, 'merchant code <strong>TESTCODE42</strong> at <strong>Test Merchant</strong>')
+        self.assertContains(page, 'Dial *165# then choose 1.')
+        self.assertContains(page, 'Use #4 to confirm.')
+        self.assertContains(page, 'Please pay from the phone number you gave us.')
+
+    @override_settings(**{**KCB, 'SHOP_KCB_PAY_INSTRUCTIONS': 'Step *1*: <b>bold</b> & ready'})
+    def test_thank_you_kcb_instructions_are_escaped(self):
+        with mock.patch('core.orders.send_order_notification'):
+            response = self.client.post(reverse('shop_order'), _post(payment_method='kcb_merchant_pay'))
+        page = self.client.get(response['Location'])
+        self.assertContains(page, 'Step *1*: &lt;b&gt;bold&lt;/b&gt; &amp; ready')
+        self.assertNotContains(page, '<b>bold</b>')
+
+    @override_settings(**KCB)
+    def test_thank_you_kcb_without_name_and_instructions_shows_nothing_extra(self):
+        with mock.patch('core.orders.send_order_notification'):
+            response = self.client.post(reverse('shop_order'), _post(payment_method='kcb_merchant_pay'))
+        page = self.client.get(response['Location'])
+        self.assertContains(page, 'merchant code <strong>TESTCODE42</strong>. Please pay')
+
     @override_settings(**BOTH)
     def test_thank_you_kacyber_shows_link(self):
         with mock.patch('core.orders.send_order_notification'):
