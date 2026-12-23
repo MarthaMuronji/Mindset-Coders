@@ -52,6 +52,9 @@
                 {{ form.cv_link.errors }}
                 {{ form.cv_link }}
                 <small>{{ form.cv_link.help_text }}</small>
+                {% if portfolio_hint %}
+                <small id="portfolio-hint" class="careers-note" hidden>{{ portfolio_hint }}</small>
+                {% endif %}
             </div>
             <div class="form-group">
                 <label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>
@@ -70,5 +73,20 @@
         <p class="story-share-note">info@mindset-group.org</p>
     </div>
 </section>
+
+{% if portfolio_hint %}
+<script>
+    (function () {
+        var roleField = document.getElementById('{{ form.role.id_for_label }}');
+        var hint = document.getElementById('portfolio-hint');
+        if (!roleField || !hint) return;
+        function updateHint() {
+            hint.hidden = roleField.value !== '{{ portfolio_hint_role|escapejs }}';
+        }
+        roleField.addEventListener('change', updateHint);
+        updateHint();
+    })();
+</script>
+{% endif %}
 
 {% endblock %}
