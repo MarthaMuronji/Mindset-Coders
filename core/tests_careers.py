@@ -37,7 +37,7 @@ class CareersPageTests(TestCase):
         )
         self.assertContains(
             response,
-            '<meta name="description" content="Open roles at Mindset Coders Uganda: Associate STEM Instructors and Junior Associate, Marketing &amp; Communications.">',
+            '<meta name="description" content="Open roles at Mindset Coders Uganda: Associate STEM Instructors and Junior Associate, Marketing &amp; Communications and R&amp;D and Prototyping Associate.">',
         )
         self.assertContains(
             response,
@@ -45,7 +45,7 @@ class CareersPageTests(TestCase):
         )
         self.assertContains(
             response,
-            '<meta property="og:description" content="Open roles at Mindset Coders Uganda: Associate STEM Instructors and Junior Associate, Marketing &amp; Communications.">',
+            '<meta property="og:description" content="Open roles at Mindset Coders Uganda: Associate STEM Instructors and Junior Associate, Marketing &amp; Communications and R&amp;D and Prototyping Associate.">',
         )
         self.assertContains(
             response,
@@ -239,6 +239,133 @@ class CareersPageTests(TestCase):
             self.assertNotContains(response, 'How to apply')
             self.assertNotContains(response, 'Coding and software programming')
             self.assertNotContains(response, 'View details')
+
+
+class RdPrototypingRoleTests(TestCase):
+    ROLE_TITLE = 'R&D and Prototyping Associate'
+
+    def get_role(self):
+        return next(
+            role for role in views.CAREERS
+            if role['slug'] == 'rd-prototyping-associate'
+        )
+
+    def test_role_content_appears_on_careers_page(self):
+        response = self.client.get(reverse('careers'))
+        self.assertContains(response, 'R&amp;D and Prototyping Associate')
+        for text in (
+            'Full-time',
+            'Kyanja',
+            'Kampala',
+            'Robotics',
+            'Electronics',
+            'CAD',
+            '3D Printing',
+            'Are you passionate about building, experimenting and turning ideas into real products? Mindset Coders is looking for a hands-on, innovative and technically skilled individual to join our Research and Product Development team.',
+            '<h2>What you will do</h2>',
+            'Design, build and test educational robotics and STEAM products.',
+            'Work with 3D printing, laser engraving and digital fabrication equipment.',
+            'Develop Arduino and ESP32-based systems.',
+            'Support product innovation, prototyping and local manufacturing.',
+            '<h2>What we are looking for</h2>',
+            'Experience in electronics, robotics or embedded systems.',
+            'Knowledge of CAD and digital fabrication.',
+            'Strong practical problem-solving skills.',
+            'Creativity, initiative and a genuine passion for building things.',
+            'Employment: Full-time, office-based. Recent graduates and talented self-taught innovators are encouraged to apply.',
+            'Location: Kyanja, Kampala, Uganda',
+        ):
+            with self.subTest(text=text):
+                self.assertContains(response, text)
+        self.assertContains(response, 'id="rd-prototyping-associate"')
+        self.assertContains(response, 'id="apply-rd"')
+
+    def test_apply_link_encodes_ampersand(self):
+        response = self.client.get(reverse('careers'))
+        self.assertContains(
+            response,
+            'href="/careers/apply/?role=R%26D%20and%20Prototyping%20Associate"',
+        )
+        self.assertContains(response, 'data-umami-event="apply-rd"')
+
+    def test_role_appears_in_apply_form_choices(self):
+        response = self.client.get(reverse('careers_apply'))
+        self.assertContains(
+            response,
+            '<option value="R&amp;D and Prototyping Associate">R&amp;D and Prototyping Associate</option>',
+        )
+
+    def test_portfolio_hint_is_tied_to_this_role(self):
+        hint = 'Include a link to your portfolio of practical projects.'
+        response = self.client.get(
+            reverse('careers_apply'),
+            {'role': self.ROLE_TITLE},
+        )
+        self.assertContains(response, hint)
+        self.assertContains(
+            response,
+            'selected>R&amp;D and Prototyping Associate</option>',
+        )
+        # The helper line starts hidden. The script shows it only when this
+        # role is selected in the role field, and hides it otherwise.
+        self.assertContains(
+            response,
+            '<small id="portfolio-hint" class="careers-note" hidden>',
+        )
+        self.assertContains(
+            response,
+            "hint.hidden = roleField.value !== 'R\\u0026D and Prototyping Associate'",
+        )
+        self.assertNotContains(response, 'name="portfolio"')
+
+    def test_other_roles_are_unchanged(self):
+        response = self.client.get(reverse('careers'))
+        for title, chips, intro in (
+            (
+                'Associate STEM Instructors',
+                ['Part-Time', 'Entry-Level', 'Kampala'],
+                'Mindset Coders is expanding its team of instructors passionate about technology, education and inspiring the next generation of innovators.',
+            ),
+            (
+                'Junior Associate, Marketing &amp; Communications',
+                ['Full-Time', 'Early Career', 'Kampala'],
+                'Are you creative, curious and passionate about digital marketing, technology and storytelling?',
+            ),
+        ):
+            self.assertContains(response, title)
+            for chip in chips:
+                self.assertContains(response, chip)
+            self.assertContains(response, intro)
+        self.assertContains(response, '<h2>Who should apply?</h2>')
+
+    def test_new_role_text_has_no_long_dashes(self):
+        role = self.get_role()
+        values = [role['title'], role['intro'], role['location']]
+        values.extend(role['chips'])
+        values.extend(role['duties'])
+        values.extend(role['who_should_apply'])
+        values.extend((
+            role['duties_heading'],
+            role['who_heading'],
+            role['closing_paragraph'],
+            role['apply_text'],
+            role['portfolio_hint'],
+        ))
+        for value in values:
+            with self.subTest(value=value):
+                self.assertNotIn('\u2014', value)
+                self.assertNotIn('\u2013', value)
+
+    def test_role_appears_in_team_applications_screen(self):
+        owner = get_user_model().objects.create_user(
+            username='rd-owner',
+            password='test-password',
+        )
+        owner.groups.add(Group.objects.get(name='Owner'))
+        self.client.force_login(owner)
+        response = self.client.get(reverse('team_applications'))
+        self.assertContains(response, 'R&amp;D and Prototyping Associate')
+        self.assertContains(response, 'Applications: 0')
 
 
 class JobApplicationTests(TestCase):

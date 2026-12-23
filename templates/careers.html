@@ -84,7 +84,7 @@
                     {% endif %}
                     {% if role.who_should_apply %}
                     <div class="careers-col">
-                        <h2>Who should apply?</h2>
+                        <h2>{{ role.who_heading|default:"Who should apply?" }}</h2>
                         <ul class="careers-list">
                             {% for item in role.who_should_apply %}
                             <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <span>{{ item }}</span></li>

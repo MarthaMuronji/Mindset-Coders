@@ -329,6 +329,39 @@ CAREERS = [
         'apply_subject': 'Marketing & Communications Associate Application',
         'sign_off': 'Mindset Coders | BIG IDEAS START HERE',
     },
+    {
+        'slug': 'rd-prototyping-associate',
+        'apply_anchor': 'apply-rd',
+        'apply_event': 'apply-rd',
+        'title': 'R&D and Prototyping Associate',
+        'chips': [
+            'Full-time', 'Kyanja', 'Kampala',
+            'Robotics', 'Electronics', 'CAD', '3D Printing',
+        ],
+        'intro': 'Are you passionate about building, experimenting and turning ideas into real products? Mindset Coders is looking for a hands-on, innovative and technically skilled individual to join our Research and Product Development team.',
+        'duties_heading': 'What you will do',
+        'duties': [
+            'Design, build and test educational robotics and STEAM products.',
+            'Work with 3D printing, laser engraving and digital fabrication equipment.',
+            'Develop Arduino and ESP32-based systems.',
+            'Support product innovation, prototyping and local manufacturing.',
+        ],
+        'who_heading': 'What we are looking for',
+        'who_should_apply': [
+            'Experience in electronics, robotics or embedded systems.',
+            'Knowledge of CAD and digital fabrication.',
+            'Strong practical problem-solving skills.',
+            'Creativity, initiative and a genuine passion for building things.',
+        ],
+        'closing_paragraph': 'Employment: Full-time, office-based. Recent graduates and talented self-taught innovators are encouraged to apply.',
+        'location': 'Kyanja, Kampala, Uganda',
+        'apply_heading': 'How to apply',
+        'apply_text': 'Show us what you have built. Applicants should submit a CV and a portfolio of practical projects they have developed.',
+        'apply_email': 'info@mindset-group.org',
+        'apply_subject': 'R&D and Prototyping Associate Application',
+        'portfolio_hint': 'Include a link to your portfolio of practical projects.',
+        'sign_off': 'Mindset Coders | BIG IDEAS START HERE',
+    },
 ]
 
 def careers(request):
@@ -426,6 +459,14 @@ def careers_apply(request):
         'form_timestamp': form_timestamp,
         'closed_role': closed_role,
         'open_roles': open_roles,
+        'portfolio_hint': next(
+            (role['portfolio_hint'] for role in open_roles if role.get('portfolio_hint')),
+            '',
+        ),
+        'portfolio_hint_role': next(
+            (role['title'] for role in open_roles if role.get('portfolio_hint')),
+            '',
+        ),
     })
 
 
